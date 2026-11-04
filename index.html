@@ -1,0 +1,1790 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>FMS Flow Editor</title>
+<meta name="description" content="Draw an FMS flowchart with What, Who, How and When, then build it in the BCI FMS sheet.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<script src="config.js"></script>
+<script src="https://accounts.google.com/gsi/client" async defer></script>
+<script src="https://apis.google.com/js/api.js" async defer></script>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#f2f4f8;--panel:#fff;--ink:#121a2b;--ink2:#344054;--muted:#667085;--faint:#98a2b3;--line:#e4e7ee;--line2:#d0d6e2;--acc:#2D5BD7;--acch:#244bb8;--accs:#eaf0ff;--ok:#0E9F6E;--oks:#e7f7ef;--bad:#D92D20;--warn:#B54708;--warns:#fffaeb;--shadow:0 1px 2px rgba(16,24,40,.05),0 6px 20px rgba(16,24,40,.08)}
+*{box-sizing:border-box}
+html,body{height:100%;margin:0}
+body{font:13.5px/1.45 Inter,"Segoe UI",system-ui,sans-serif;color:var(--ink);background:var(--bg);display:flex;flex-direction:column;overflow:hidden;-webkit-font-smoothing:antialiased}
+button,input,select,textarea{font:inherit;color:inherit}
+a{color:var(--acc)}
+code{font:600 12px ui-monospace,Consolas,monospace;background:#f1f3f8;border-radius:5px;padding:1px 6px}
+kbd{font:600 10.5px ui-monospace,Consolas,monospace;border:1px solid var(--line2);border-bottom-width:2px;border-radius:4px;padding:0 4px;background:#fff;color:var(--ink2)}
+/* top bar */
+.top{height:58px;display:flex;align-items:center;gap:12px;padding:0 14px;background:var(--panel);border-bottom:1px solid var(--line);flex:none;z-index:10}
+.brand{display:flex;align-items:center;gap:10px;cursor:pointer;padding:5px 10px 5px 5px;border-radius:11px;border:0;background:none;text-align:left}
+.brand:hover{background:#f4f6fa}
+.logo{width:32px;height:32px;border-radius:9px;background:linear-gradient(140deg,#3a6cf0,#1F4E79);display:grid;place-items:center;flex:none;box-shadow:0 2px 6px rgba(45,91,215,.3)}
+.brand b{display:block;font-size:14px;font-weight:700;letter-spacing:-.01em}
+.brand small{display:block;font-size:11.5px;color:var(--muted);line-height:1.15;max-width:220px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.vr{width:1px;height:28px;background:var(--line);flex:none}
+.crumb{display:flex;align-items:center;gap:10px;min-width:0}
+.crumb .tn{font-weight:700;font-size:15.5px;letter-spacing:-.01em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:360px}
+.pill{display:inline-flex;align-items:center;gap:7px;font-size:12px;font-weight:600;padding:5px 11px;border-radius:999px;border:1px solid var(--line);background:#fff;cursor:pointer;white-space:nowrap;color:var(--ink2)}
+.pill:hover{border-color:var(--line2)}
+.pill .d{width:7px;height:7px;border-radius:50%;background:#c4cad6}
+.pill.ok{background:var(--oks);border-color:#b5e6cf;color:#05603a}.pill.ok .d{background:var(--ok)}
+.pill.no{color:var(--warn);border-color:#fedf89;background:var(--warns)}.pill.no .d{background:#f79009}
+.sp{flex:1}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:7px;height:34px;padding:0 13px;border:1px solid var(--line2);background:#fff;border-radius:9px;font-weight:600;font-size:13px;cursor:pointer;white-space:nowrap;text-decoration:none;color:var(--ink)}
+.btn:hover{background:#f7f8fb}
+.btn:disabled{opacity:.45;cursor:default}
+.btn.pri{background:var(--acc);border-color:var(--acc);color:#fff}.btn.pri:hover{background:var(--acch)}
+.btn.ghost{border-color:transparent;background:transparent}.btn.ghost:hover{background:#f1f3f8}
+.btn.sm{height:28px;padding:0 10px;font-size:12px;border-radius:8px}
+.btn.danger{color:var(--bad)}
+.btn.block{width:100%}
+.btn svg{width:16px;height:16px;flex:none}
+.sw{display:inline-flex;align-items:center;gap:8px;font-size:12.5px;font-weight:600;color:var(--ink2);cursor:pointer;user-select:none;border:0;background:none;padding:6px 8px;border-radius:9px}
+.sw:hover{background:#f4f6fa}
+.sw i{width:32px;height:18px;border-radius:999px;background:#d0d5dd;position:relative;transition:background .2s;flex:none}
+.sw i::after{content:'';position:absolute;top:2px;left:2px;width:14px;height:14px;border-radius:50%;background:#fff;box-shadow:0 1px 2px rgba(0,0,0,.25);transition:left .2s}
+.sw.on i{background:var(--acc)}.sw.on i::after{left:16px}
+.save{font-size:12px;color:var(--muted);white-space:nowrap;display:flex;align-items:center;gap:6px}
+.save .d{width:6px;height:6px;border-radius:50%;background:var(--ok)}
+.save.busy .d{background:#f79009}
+.iconbtn{width:34px;height:34px;border-radius:9px;border:1px solid transparent;background:none;cursor:pointer;display:grid;place-items:center;color:var(--ink2)}
+.iconbtn:hover{background:#f1f3f8}
+/* layout */
+main{flex:1;display:flex;min-height:0;position:relative}
+.stage{flex:1;position:relative;min-width:0;overflow:hidden}
+svg#cv{width:100%;height:100%;display:block;background:#f6f7fb;touch-action:none;outline:none;user-select:none;-webkit-user-select:none}
+svg#cv.panning{cursor:grab}
+/* palette */
+.pal{position:absolute;left:14px;top:14px;z-index:5;background:#fff;border:1px solid var(--line);border-radius:14px;box-shadow:var(--shadow);padding:6px;display:flex;flex-direction:column;gap:2px;width:86px}
+.pal .cap{font-size:9.5px;font-weight:700;letter-spacing:.09em;color:var(--faint);text-align:center;padding:4px 0 2px;text-transform:uppercase}
+.item{display:flex;flex-direction:column;align-items:center;gap:4px;padding:8px 4px 7px;border-radius:10px;cursor:grab;font-size:11px;font-weight:600;color:var(--ink2);user-select:none;border:0;background:none}
+.item:hover{background:var(--accs);color:var(--acc)}
+/* floating tool bar */
+.tool{position:absolute;top:14px;left:50%;transform:translateX(-50%);z-index:5;display:flex;gap:2px;align-items:center;background:#fff;border:1px solid var(--line);border-radius:12px;box-shadow:var(--shadow);padding:4px}
+.tool button{height:30px;min-width:30px;padding:0 9px;border:0;background:none;border-radius:8px;cursor:pointer;font-weight:600;font-size:12.5px;color:var(--ink2);display:inline-flex;align-items:center;justify-content:center;gap:6px;white-space:nowrap}
+.tool button:hover{background:#f1f3f8}
+.tool button:disabled{opacity:.35;cursor:default;background:none}
+.tool button.on{color:var(--acc);background:var(--accs)}
+.tool button svg{width:16px;height:16px}
+.tool .sep{width:1px;height:18px;background:var(--line);margin:0 3px}
+.zoombar{position:absolute;right:14px;bottom:14px;z-index:5;display:flex;gap:2px;background:#fff;border:1px solid var(--line);border-radius:11px;padding:3px;box-shadow:var(--shadow)}
+.zoombar button{border:0;background:none;border-radius:7px;min-width:30px;height:28px;font-weight:700;font-size:13px;cursor:pointer;color:var(--ink2)}
+.zoombar button:hover{background:#f1f3f8}
+.zoombar span{min-width:46px;text-align:center;font-size:12px;font-weight:700;align-self:center;color:var(--muted)}
+.mini{position:absolute;left:14px;bottom:14px;z-index:5;width:190px;height:116px;background:rgba(255,255,255,.96);border:1px solid var(--line);border-radius:12px;box-shadow:var(--shadow);cursor:pointer;overflow:hidden}
+.mini svg{width:100%;height:100%;display:block}
+.banner{position:absolute;bottom:16px;left:50%;transform:translateX(-50%);z-index:4;display:flex;gap:12px;align-items:center;background:#fff;border:1px solid #fedf89;border-radius:12px;box-shadow:var(--shadow);padding:9px 10px 9px 14px;font-size:12.5px;max-width:calc(100% - 240px)}
+.banner b{color:var(--warn)}
+.banner .x{border:0;background:none;cursor:pointer;color:var(--faint);font-size:16px;padding:0 4px}
+.hintcard{position:absolute;left:50%;top:64%;transform:translate(-50%,-50%);z-index:3;background:rgba(255,255,255,.92);border:1px dashed var(--line2);border-radius:14px;padding:16px 20px;color:var(--muted);font-size:13px;text-align:center;max-width:380px;pointer-events:none}
+.hintcard b{display:block;color:var(--ink);font-size:14px;margin-bottom:4px}
+/* canvas */
+.node{cursor:move}
+.node text{pointer-events:none}
+.node .pad{fill:transparent;pointer-events:none}
+.node:hover .pad{pointer-events:all;cursor:default}
+.node.sel .box{stroke:var(--acc)!important;stroke-width:2.4!important}
+.node.target .box{stroke:#0E9F6E!important;stroke-width:3!important}
+.port{fill:#fff;stroke:var(--acc);opacity:0;cursor:crosshair}
+.qa{opacity:0;cursor:pointer}
+.qa path{fill:#8fb0f5}
+.qa:hover path{fill:var(--acc)}
+.node:hover .port,.node:hover .qa,.node.sel .port{opacity:1}
+.dragging .qa,.dragging .port{opacity:0!important}
+.ovf{cursor:pointer}
+.edge path.hit{fill:none;stroke:transparent;stroke-width:16;cursor:pointer}
+.edge.sel path.e{stroke:var(--acc)!important;stroke-width:2.6!important}
+.elab{cursor:pointer}
+.eh{fill:#fff;stroke:var(--acc);cursor:grab}
+.eh:hover{fill:var(--acc)}
+.bh{fill:#fff;stroke:#e08a00;cursor:move}
+.bh:hover{fill:#e08a00}
+.rh{fill:#fff;stroke:var(--acc)}
+.rh:hover{fill:var(--acc)}
+.selbox{fill:none;stroke:var(--acc);stroke-dasharray:4 4;opacity:.55;pointer-events:none}
+.ghost{fill:none;stroke:var(--acc);stroke-width:2;stroke-dasharray:6 4}
+.band{fill:rgba(45,91,215,.07);stroke:var(--acc);stroke-dasharray:4 3;stroke-width:1}
+.guide{stroke:#e0457b;stroke-width:1;stroke-dasharray:4 3}
+/* inspector */
+.ins{width:340px;flex:none;background:#fff;border-left:1px solid var(--line);overflow:auto;padding:16px 18px 28px}
+.ihead{display:flex;align-items:center;gap:8px;margin-bottom:4px}
+.badge{display:inline-flex;align-items:center;gap:6px;font-size:10.5px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;padding:4px 9px;border-radius:999px;background:var(--accs);color:var(--acc)}
+.badge.dec{background:#fff4d6;color:#8a5a00}.badge.end{background:var(--oks);color:#05603a}.badge.note{background:#fff8c5;color:#7a6200}.badge.start{background:#eef3ff;color:#2D5BD7}
+.codei{width:78px!important;font-weight:700!important;text-align:center}
+.title-in{font-size:17px!important;font-weight:700!important;border-color:transparent!important;padding:6px 8px!important;margin:4px -8px 2px;width:calc(100% + 16px)!important;letter-spacing:-.01em}
+.title-in:hover{border-color:var(--line)!important}
+.f label,.lab{display:flex;align-items:center;gap:6px;font-size:11.5px;font-weight:600;color:var(--muted);margin:13px 0 5px}
+.f label .w{font-size:10px;font-weight:800;letter-spacing:.08em;color:var(--ink2);background:#f1f3f8;border-radius:5px;padding:1px 6px}
+input,textarea,select{width:100%;font-size:13px;padding:8px 10px;border:1px solid var(--line2);border-radius:9px;background:#fff;color:var(--ink);outline:none;transition:border-color .15s,box-shadow .15s}
+input:focus,textarea:focus,select:focus{border-color:var(--acc);box-shadow:0 0 0 3px rgba(45,91,215,.14)}
+textarea{resize:vertical;min-height:56px;line-height:1.4}
+input[type=checkbox]{width:auto}
+.row2{display:flex;gap:8px}.row2>*{flex:1;min-width:0}
+.seg{display:flex;background:#f1f3f8;border-radius:9px;padding:3px;gap:2px}
+.seg button{flex:1;border:0;background:none;padding:6px 4px;font-weight:600;font-size:12px;cursor:pointer;color:var(--ink2);border-radius:7px;white-space:nowrap}
+.seg button.on{background:#fff;color:var(--acc);box-shadow:0 1px 2px rgba(16,24,40,.12)}
+.grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
+.hint{font-size:12px;color:var(--muted);line-height:1.5}
+.box{border:1px solid var(--line);border-radius:12px;padding:12px 13px;margin-top:12px}
+.box h4{margin:0 0 4px;font-size:13px}
+.info{background:#f5f8ff;border:1px solid #dce6ff;border-radius:10px;padding:9px 11px;font-size:12px;color:#2a3f7a;line-height:1.5}
+.sect{font-size:10.5px;font-weight:700;letter-spacing:.09em;text-transform:uppercase;color:var(--faint);margin:20px 0 2px;display:flex;align-items:center;gap:8px}
+.sect::after{content:'';flex:1;height:1px;background:var(--line)}
+.stats{display:flex;gap:8px;margin:8px 0 4px}
+.stat{flex:1;background:#f7f8fb;border-radius:10px;padding:8px 10px}
+.stat b{display:block;font-size:18px;letter-spacing:-.02em}
+.stat span{font-size:11px;color:var(--muted)}
+.bar{height:7px;border-radius:99px;background:#eef0f4;overflow:hidden;margin:8px 0 6px}
+.bar i{display:block;height:100%;background:linear-gradient(90deg,#2D5BD7,#0E9F6E);border-radius:99px;transition:width .3s}
+.issue{display:flex;gap:8px;align-items:flex-start;font-size:12px;padding:7px 9px;border-radius:9px;background:var(--warns);color:#7a3d06;margin:5px 0;cursor:pointer;line-height:1.4}
+.issue:hover{background:#fef0c7}
+.issue i{font-style:normal;font-weight:800}
+.good{font-size:12px;padding:8px 10px;border-radius:9px;background:var(--oks);color:#05603a}
+.frow{display:flex;gap:6px;align-items:center;margin:5px 0}
+.frow input{flex:1}
+.frow select{width:94px;flex:none}
+.frow .x{border:0;background:none;cursor:pointer;color:var(--faint);font-size:17px;width:26px;flex:none}
+.frow .x:hover{color:var(--bad)}
+.uidtag{font-size:10px;font-weight:700;color:#2D5BD7;background:var(--accs);border-radius:5px;padding:1px 6px;margin-left:auto}
+details.more{margin-top:14px;border-top:1px solid var(--line);padding-top:6px}
+details.more summary{cursor:pointer;font-size:12px;font-weight:600;color:var(--ink2);padding:6px 0;list-style:none}
+details.more summary::before{content:'+ ';color:var(--acc)}
+details.more[open] summary::before{content:'- '}
+/* sheet bar */
+.sheetbar{height:42px;flex:none;display:flex;align-items:stretch;background:#f8f9fb;border-top:1px solid var(--line);padding:0 8px;gap:2px;z-index:6}
+.sheetbar .ic{width:34px;border:0;background:none;cursor:pointer;color:var(--ink2);border-radius:8px;margin:5px 0;display:grid;place-items:center;flex:none}
+.sheetbar .ic:hover{background:#eceff5}
+.tabs{display:flex;align-items:stretch;gap:2px;overflow-x:auto;min-width:0;scrollbar-width:thin;padding-right:8px}
+.tab{display:flex;align-items:center;gap:8px;padding:0 5px 0 13px;font-size:13px;font-weight:600;color:var(--ink2);cursor:pointer;border-radius:0 0 10px 10px;position:relative;white-space:nowrap;user-select:none;flex:none}
+.tab:hover{background:#eef1f6}
+.tab.on{background:#fff;color:var(--ink);box-shadow:0 2px 4px rgba(16,24,40,.07)}
+.tab.on::before{content:'';position:absolute;left:0;right:0;top:0;height:3px;background:var(--c);border-radius:0 0 3px 3px}
+.tab .ld{width:7px;height:7px;border-radius:50%;background:#c4cad6;flex:none}
+.tab .ld.ok{background:var(--ok)}
+.tab .cv{border:0;background:none;width:22px;height:22px;border-radius:6px;cursor:pointer;color:var(--faint);display:grid;place-items:center}
+.tab .cv:hover{background:#e4e8ef;color:var(--ink)}
+.tab .nm{outline:none;padding:1px 2px;border-radius:4px}
+.tab .nm[contenteditable=true]{box-shadow:0 0 0 2px var(--acc);background:#fff;cursor:text;padding:1px 6px}
+.tab.dragover{box-shadow:inset 3px 0 0 var(--acc)}
+.sheetbar .count{margin-left:auto;align-self:center;font-size:11.5px;color:var(--faint);white-space:nowrap;padding-left:8px}
+/* menus */
+.ctx{position:fixed;z-index:70;background:#fff;border:1px solid var(--line);border-radius:12px;box-shadow:0 12px 36px rgba(16,24,40,.18);padding:5px;min-width:220px;display:none;max-height:70vh;overflow:auto}
+.ctx.on{display:block}
+.ctx button{display:flex;align-items:center;gap:10px;width:100%;border:0;background:none;text-align:left;padding:7px 10px;border-radius:7px;font-size:13px;cursor:pointer;color:var(--ink)}
+.ctx button:hover{background:#f1f4fb}
+.ctx button .k{margin-left:auto;color:var(--faint);font-size:11.5px}
+.ctx button.dis{opacity:.4;pointer-events:none}
+.ctx button.red{color:var(--bad)}
+.ctx hr{border:0;border-top:1px solid #edf0f5;margin:4px 2px}
+.ctx .sws{display:flex;gap:6px;padding:6px 10px}
+.ctx .sws span{width:20px;height:20px;border-radius:50%;cursor:pointer;box-shadow:inset 0 0 0 2px rgba(255,255,255,.6)}
+.ctx .sws span.on{outline:2px solid var(--ink);outline-offset:1px}
+.ctx .ttl{font-size:10.5px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--faint);padding:6px 10px 2px}
+.inl{position:absolute;z-index:15;font:600 13px Inter,"Segoe UI",sans-serif;padding:7px 9px;border:2px solid var(--acc);border-radius:9px;resize:none;background:#fff;box-shadow:0 8px 24px rgba(0,0,0,.15);outline:none}
+/* modal */
+.modal{position:fixed;inset:0;background:rgba(16,24,40,.42);backdrop-filter:blur(3px);display:none;align-items:center;justify-content:center;z-index:80;padding:16px}
+.modal.on{display:flex}
+.card{background:#fff;border-radius:18px;width:min(580px,100%);max-height:92vh;overflow:auto;padding:26px 28px 22px;box-shadow:0 24px 64px rgba(0,0,0,.28)}
+.card.wide{width:min(760px,100%)}
+.card h2{margin:4px 0 6px;font-size:21px;letter-spacing:-.02em}
+.kick{font-size:11px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--acc)}
+.sub{color:var(--muted);margin:0 0 6px;font-size:13.5px}
+.mf{display:flex;gap:8px;align-items:center;margin-top:20px;padding-top:16px;border-top:1px solid var(--line)}
+.steps{list-style:none;padding:0;margin:16px 0 0;counter-reset:s}
+.steps>li{position:relative;padding:0 0 18px 44px;counter-increment:s}
+.steps>li::before{content:counter(s);position:absolute;left:0;top:-2px;width:28px;height:28px;border-radius:50%;background:var(--accs);color:var(--acc);font-weight:800;display:grid;place-items:center;font-size:13px}
+.steps>li::after{content:'';position:absolute;left:13.5px;top:30px;bottom:2px;width:1px;background:var(--line)}
+.steps>li:last-child::after{display:none}
+.steps>li>b{display:block;font-size:14px;margin-bottom:3px}
+.steps>li p{margin:0 0 10px;color:var(--muted);font-size:13px}
+.err{color:var(--bad);font-size:12px;margin:6px 0 0;min-height:1em}
+.dots{display:flex;gap:6px;margin-bottom:14px}
+.dots i{height:4px;flex:1;border-radius:9px;background:#e9ecf2}
+.dots i.on{background:var(--acc)}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{border:1px solid var(--line2);background:#fff;border-radius:999px;padding:6px 12px;font-size:12.5px;font-weight:600;cursor:pointer;color:var(--ink2)}
+.chip:hover{border-color:var(--acc)}
+.chip.on{background:var(--acc);border-color:var(--acc);color:#fff}
+.days{display:flex;gap:5px}
+.days button{flex:1;height:34px;border-radius:9px;border:1px solid var(--line2);background:#fff;font-weight:700;font-size:12px;cursor:pointer;color:var(--muted)}
+.days button.on{background:var(--acc);border-color:var(--acc);color:#fff}
+.how3{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:14px}
+.how3 div{background:#f7f8fb;border-radius:12px;padding:14px}
+.how3 b{display:block;margin:8px 0 4px;font-size:13.5px}
+.how3 span{font-size:12.5px;color:var(--muted)}
+.how3 em{font-style:normal;width:26px;height:26px;border-radius:8px;background:var(--acc);color:#fff;display:grid;place-items:center;font-weight:800;font-size:13px}
+.legacy{border:1px solid #c7d7fe;background:linear-gradient(180deg,#f5f8ff,#fff);border-radius:14px;padding:14px 16px;margin:14px 0 4px}
+.legacy b{display:block;font-size:14px}
+/* drawer */
+.drawer{position:absolute;top:0;right:0;bottom:0;width:min(620px,100%);background:#fff;border-left:1px solid var(--line);box-shadow:-16px 0 48px rgba(16,24,40,.12);z-index:20;transform:translateX(104%);transition:transform .28s cubic-bezier(.2,.8,.2,1);display:flex;flex-direction:column}
+.drawer.on{transform:none}
+.dh{padding:18px 22px 14px;border-bottom:1px solid var(--line)}
+.dh h2{margin:2px 0 4px;font-size:19px;letter-spacing:-.02em}
+.db{flex:1;overflow:auto;padding:6px 22px 30px}
+.gc{border:1px solid var(--line);border-radius:14px;margin:12px 0;overflow:hidden;transition:border-color .2s}
+.gc.done{border-color:#b5e6cf}
+.gc.chg{border-color:#fedf89}
+.gh{display:flex;gap:12px;align-items:center;padding:11px 14px;background:#fafbfd}
+.gc.done .gh{background:#f3fbf7}
+.gh .ck{width:24px;height:24px;border-radius:50%;border:2px solid var(--line2);background:#fff;cursor:pointer;flex:none;display:grid;place-items:center;color:#fff;padding:0}
+.gc.done .ck{background:var(--ok);border-color:var(--ok)}
+.gc.chg .ck{border-color:#f79009}
+.gh .gt{flex:1;min-width:0}
+.gh .gt b{display:block;font-size:13.5px}
+.gh .gt small{color:var(--muted);font-size:11.5px}
+.mp{font:600 11.5px ui-monospace,Consolas,monospace;background:#eef2ff;color:#2D46A8;padding:3px 8px;border-radius:6px;white-space:nowrap}
+.gc table{width:100%;border-collapse:collapse;font-size:12.5px}
+.gc td{padding:7px 14px;border-top:1px solid #f0f2f6;vertical-align:top}
+.gc td:first-child{color:var(--muted);width:40%}
+.gc td.v{font-weight:600;cursor:copy}
+.gc td.v:hover{background:#f5f8ff}
+.gc td.miss{color:var(--bad)}
+.gn{padding:8px 14px 11px;font-size:12px;color:var(--muted);border-top:1px solid #f0f2f6;background:#fff}
+.gn div{margin:3px 0;padding-left:14px;position:relative}
+.gn div::before{content:'';position:absolute;left:3px;top:7px;width:4px;height:4px;border-radius:50%;background:var(--faint)}
+.chgnote{font-size:11.5px;font-weight:600;color:var(--warn);background:var(--warns);padding:6px 14px;border-top:1px solid #fedf89}
+.phase{font-size:10.5px;font-weight:800;letter-spacing:.1em;text-transform:uppercase;color:var(--faint);margin:22px 0 2px}
+.dchip{display:inline-flex;align-items:center;gap:7px;font-size:12.5px;font-weight:600;color:var(--ink2)}.dchip .d{width:8px;height:8px;border-radius:50%;background:#f79009}.dchip.ok .d{background:var(--ok)}
+.signin{position:fixed;inset:0;z-index:99;display:flex;align-items:center;justify-content:center;padding:20px;background:radial-gradient(1200px 600px at 20% 0%,#e6edff 0,transparent 60%),radial-gradient(900px 500px at 100% 100%,#e7f7ef 0,transparent 55%),var(--bg)}
+.signin[hidden]{display:none}
+.sicard{width:min(440px,100%);background:#fff;border-radius:22px;padding:34px 32px 26px;box-shadow:0 30px 80px rgba(16,24,40,.14);text-align:center}
+.sicard h1{font-size:24px;letter-spacing:-.02em;margin:16px 0 6px}
+.logo.big{width:56px;height:56px;border-radius:16px;margin:0 auto;display:grid}
+.gbtn{display:inline-flex;align-items:center;justify-content:center;gap:12px;width:100%;height:46px;border-radius:11px;border:1px solid var(--line2);background:#fff;font-weight:600;font-size:14.5px;cursor:pointer}
+.gbtn:hover{background:#f7f8fb;border-color:#b9c2d0}
+.gbtn:disabled{opacity:.6;cursor:default}
+.small{font-size:11.5px;margin-top:18px}
+.acct{width:34px;height:34px;border-radius:50%;border:2px solid #fff;box-shadow:0 0 0 1px var(--line2);padding:0;overflow:hidden;cursor:pointer;background:var(--accs);color:var(--acc);font-weight:800;flex:none}
+.acct img{width:100%;height:100%;object-fit:cover;display:block}
+.acct[hidden]{display:none}
+.reauth{position:fixed;top:66px;left:50%;transform:translateX(-50%);z-index:60;display:flex;gap:12px;align-items:center;background:#121a2b;color:#fff;padding:9px 10px 9px 16px;border-radius:12px;box-shadow:0 10px 30px rgba(0,0,0,.25);font-size:13px}
+.reauth[hidden]{display:none}
+/* help */
+.help{position:fixed;z-index:90;max-width:290px;background:#121a2b;color:#e8ecf5;border-radius:12px;padding:11px 14px 12px;font-size:12.5px;line-height:1.5;box-shadow:0 14px 36px rgba(0,0,0,.28);pointer-events:none;opacity:0;transform:translateY(4px);transition:opacity .14s,transform .14s}
+.help.on{opacity:1;transform:none}
+.help .k{display:block;font-size:9.5px;letter-spacing:.12em;text-transform:uppercase;color:#8fb0ff;font-weight:800;margin-bottom:3px}
+.help b{display:block;font-size:13.5px;color:#fff;margin-bottom:3px}
+.help .q{display:none}
+.qmark{display:inline-grid;place-items:center;width:15px;height:15px;border-radius:50%;background:#eef0f4;color:var(--muted);font-size:10px;font-weight:800;cursor:help}
+body.helpon .qmark{background:var(--accs);color:var(--acc)}
+.toast{position:fixed;bottom:58px;left:50%;transform:translateX(-50%) translateY(8px);background:#121a2b;color:#fff;padding:10px 16px;border-radius:11px;font-size:13px;opacity:0;transition:opacity .25s,transform .25s;pointer-events:none;z-index:95;max-width:80vw;box-shadow:0 10px 30px rgba(0,0,0,.25)}
+.toast.on{opacity:.97;transform:translateX(-50%)}
+.loading{position:fixed;inset:0;background:var(--bg);z-index:100;display:flex;align-items:center;justify-content:center;flex-direction:column;gap:14px;color:var(--muted);font-weight:600;transition:opacity .3s}
+.loading.off{opacity:0;pointer-events:none}
+.spin{width:30px;height:30px;border-radius:50%;border:3px solid #dfe4ee;border-top-color:var(--acc);animation:sp 1s linear infinite}
+@keyframes sp{to{transform:rotate(360deg)}}
+@media (max-width:1100px){.ins{width:300px}.crumb .tn{max-width:200px}.brand small{display:none}}
+</style>
+</head>
+<body>
+<div class="loading" id="loading"><div class="spin"></div>Opening your FMS workspace</div>
+<div class="signin" id="signin" hidden><div class="sicard">
+  <span class="logo big"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="7" height="6" rx="1.5"/><path d="M17.5 3.5 21 7l-3.5 3.5L14 7z"/><rect x="14" y="15" width="7" height="6" rx="3"/><path d="M10 7h4M17.5 10.5V15M6.5 10v5.5a2 2 0 0 0 2 2H14"/></svg></span>
+  <h1>FMS Flow Editor</h1>
+  <p class="sub">Draw your process as a flowchart with What, Who, How and When on every box, then build it in the BCI FMS sheet, menu by menu.</p>
+  <p class="hint" style="margin:14px 0 18px">Sign in with the Google account where your FMS sheets should live, usually your work account.</p>
+  <div id="siBody"></div>
+  <p class="hint small">The editor only sees the sheets you pick and its own private folder in your Drive. Nothing is shared with anyone else.</p>
+</div></div>
+<div class="reauth" id="reauth" hidden><span>Your Google session timed out. Your changes are safe in this browser.</span><button class="btn sm pri">Continue</button></div>
+
+<header class="top">
+  <button class="brand" id="brand" data-help="Workspace|Your workspace name, office hours, working days and holidays. Click to open the settings.">
+    <span class="logo"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="7" height="6" rx="1.5"/><path d="M17.5 3.5 21 7l-3.5 3.5L14 7z"/><rect x="14" y="15" width="7" height="6" rx="3"/><path d="M10 7h4M17.5 10.5V15M6.5 10v5.5a2 2 0 0 0 2 2H14"/></svg></span>
+    <span><b>FMS Flow Editor</b><small id="wsName">Workspace</small></span>
+  </button>
+  <span class="vr"></span>
+  <div class="crumb">
+    <span class="tn" id="tabTitle">Loading</span>
+    <button class="pill" id="sheetPill" data-help="Google Sheet link|Every FMS tab runs on its own copy of the BCI FMS sheet. Click to link a copy, open it, or change the link."><span class="d"></span><span id="sheetPillT">Not linked</span></button>
+  </div>
+  <div class="sp"></div>
+  <span class="save" id="save"><span class="d"></span><span id="saveT">Saved</span></span>
+  <button class="sw" id="helpSw" data-help="Help mode|While this is on, hover over any button, box or arrow to see what it does and what to do next. Switch it off once you know your way around."><i></i>Help</button>
+  <button class="btn" id="bExport" data-help="Export and share|Download the chart as an image, save the flow as a file to send to a BCI colleague, bring in a flow file, or copy the What / Who / How / When table."><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12M7 10l5 5 5-5M4 19h16"/></svg>Export</button>
+  <button class="btn pri" id="bGuide" data-help="Build guide|Turns this flowchart into exact BMP Formulas menu clicks for your Google Sheet: Setup, Add First Step, then one Add Step per box, in the right order."><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5h16M4 12h10M4 19h7"/><path d="m15 17 2 2 4-4"/></svg>Build in Sheet</button>
+  <button class="acct" id="acct" hidden data-help="Your Google account|The account you signed in with. Your flows are saved in its Drive and your FMS sheets are made there. Click to switch account or sign out."></button>
+  <button class="iconbtn" id="bSettings" data-help="Settings|Workspace name, office hours, working days, holidays and the BCI template link."><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></button>
+</header>
+
+<main>
+  <section class="stage" id="stage">
+    <svg id="cv" tabindex="0" aria-label="Flowchart canvas">
+      <defs>
+        <pattern id="grid" width="20" height="20" patternUnits="userSpaceOnUse"><circle cx="1" cy="1" r="1" fill="#dde2eb"/></pattern>
+        <marker id="arw" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7.5" markerHeight="7.5" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#5b6577"/></marker>
+        <marker id="arws" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7.5" markerHeight="7.5" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#2D5BD7"/></marker>
+        <filter id="sh" x="-10%" y="-10%" width="120%" height="130%"><feDropShadow dx="0" dy="1.5" stdDeviation="2" flood-color="#101828" flood-opacity=".09"/></filter>
+      </defs>
+      <g id="world"><rect id="bg" x="-50000" y="-50000" width="100000" height="100000" fill="url(#grid)"/><g id="gEdges"></g><g id="gNodes"></g><g id="gHandles"></g><g id="gTemp"></g></g>
+    </svg>
+
+    <div class="pal" id="pal">
+      <div class="cap">Add</div>
+      <button class="item" draggable="true" data-type="task" data-help="Action step|An activity with the outcome Done, like Issue PO to vendor. Drag it onto the canvas, or click to drop it in the middle."><svg width="46" height="26"><rect x="1.5" y="1.5" width="43" height="23" rx="5" fill="#fff" stroke="#9aa6b8" stroke-width="1.4"/><rect x="1.5" y="1.5" width="4" height="23" rx="2" fill="#2D5BD7"/></svg>Action</button>
+      <button class="item" draggable="true" data-type="dec" data-help="Decision|A Yes / No checkpoint, like HOD approves? It needs two arrows out, labelled Yes and No."><svg width="46" height="30"><polygon points="23,1.5 44.5,15 23,28.5 1.5,15" fill="#FFF7E1" stroke="#E2B33C" stroke-width="1.4"/></svg>Decision</button>
+      <button class="item" draggable="true" data-type="start" data-help="Start|The entry event that fills the Google Form. One per FMS. Its form fields start with the unique ID."><svg width="46" height="22"><rect x="1.5" y="1.5" width="43" height="19" rx="9.5" fill="#EEF3FF" stroke="#8eabf2" stroke-width="1.4"/></svg>Start</button>
+      <button class="item" draggable="true" data-type="end" data-help="End|Where a row closes, for example PO received or Rejected by HOD."><svg width="46" height="22"><rect x="1.5" y="1.5" width="43" height="19" rx="9.5" fill="#E9F7EF" stroke="#63c194" stroke-width="1.4"/></svg>End</button>
+      <button class="item" draggable="true" data-type="note" data-help="Note|A comment on the chart for the team. Notes are never built into the sheet."><svg width="46" height="26"><path d="M1.5,1.5 H36 L44.5,10 V24.5 H1.5 Z" fill="#FFFBE0" stroke="#f0d75a" stroke-width="1.4"/></svg>Note</button>
+    </div>
+
+    <div class="tool" id="tool">
+      <button id="bUndo" data-help="Undo|Step back one change. Ctrl + Z."><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 14 4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11"/></svg></button>
+      <button id="bRedo" data-help="Redo|Bring back a change you undid. Ctrl + Y."><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m15 14 5-5-5-5"/><path d="M20 9H9.5a5.5 5.5 0 0 0 0 11H13"/></svg></button>
+      <span class="sep"></span>
+      <button id="bTidy" data-help="Tidy|Lines the boxes up left to right in flow order and clears manual arrow bends."><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="6" height="5" rx="1"/><rect x="15" y="4" width="6" height="5" rx="1"/><rect x="15" y="15" width="6" height="5" rx="1"/><path d="M9 6.5h6M18 9v6"/></svg>Tidy</button>
+      <button id="bNum" data-help="Renumber|Gives the steps codes S01, S02 and so on in flow order, the same order they will be built in the sheet.">S01</button>
+      <button id="bFitAll" data-help="Fit all boxes to text|Resizes every box so none of its What / Who / How / When text is cut off."><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9V5a1 1 0 0 1 1-1h4M15 4h4a1 1 0 0 1 1 1v4M20 15v4a1 1 0 0 1-1 1h-4M9 20H5a1 1 0 0 1-1-1v-4"/></svg>Fit text</button>
+      <span class="sep"></span>
+      <button id="bSnap" class="on" data-help="Snap|While moving or resizing, boxes snap to the grid and line up with their neighbours. Click to switch off."><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4h4v4H4zM16 4h4v4h-4zM4 16h4v4H4zM16 16h4v4h-4zM8 6h8M6 8v8M18 8v8M8 18h8"/></svg>Snap</button>
+      <button id="bKeys" data-help="Shortcuts|All the mouse moves and keyboard shortcuts on one card.">?</button>
+    </div>
+
+    <div class="banner" id="banner" hidden></div>
+    <div class="hintcard" id="hintcard" hidden></div>
+    <div class="mini" id="mini" data-help="Map|The whole flow in small. Click a spot to jump there."><svg id="miniSvg"></svg></div>
+    <div class="zoombar"><button id="zOut" data-help="Zoom out|Or Ctrl + scroll.">&minus;</button><span id="zPct">100%</span><button id="zIn" data-help="Zoom in|Or Ctrl + scroll.">+</button><button id="zFit" data-help="Fit|Shows the whole flow. Key F.">Fit</button></div>
+
+    <aside class="drawer" id="drawer"></aside>
+  </section>
+  <aside class="ins" id="ins"></aside>
+</main>
+
+<footer class="sheetbar">
+  <button class="ic" id="tAdd" data-help="Add an FMS tab|Like adding a sheet in Google Sheets. Each tab is one FMS, for example Requirement, Purchase Order or Receipt."><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></button>
+  <button class="ic" id="tAll" data-help="All tabs|Lists every FMS tab, including hidden ones. Click one to open it."><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
+  <div class="tabs" id="tabs"></div>
+  <span class="count" id="tabCount"></span>
+</footer>
+
+<div class="ctx" id="ctx"></div>
+<div class="modal" id="modal"><div class="card" id="mcard"></div></div>
+<div class="help" id="help"></div>
+<div class="toast" id="toast"></div>
+<input type="file" id="fileIn" accept=".json,application/json" hidden>
+
+<script>
+'use strict';
+const NS = 'http://www.w3.org/2000/svg';
+const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)];
+const FONT = 'Inter, "Segoe UI", system-ui, sans-serif';
+const DEF = { task: [240, 132], dec: [270, 184], start: [230, 96], end: [200, 64], note: [220, 110] };
+const MIN = { task: [150, 64], dec: [170, 110], start: [140, 48], end: [110, 44], note: [110, 56] };
+const COLORS = ['#2D5BD7', '#0E9F6E', '#D97706', '#DC2626', '#7C3AED', '#0891B2', '#DB2777', '#475569'];
+const DIRV = { l: [-1, 0], r: [1, 0], t: [0, -1], b: [0, 1] };
+const OPP = { l: 'r', r: 'l', t: 'b', b: 't' };
+const DAYN = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
+const TEMPLATE = 'https://ssgktj.com/fms';
+const PRESETS = {
+  purchase: { label: 'Purchase', tabs: ['Requirement', 'Purchase Order', 'Receipt and Billing'] },
+  sales: { label: 'Sales', tabs: ['Customer Order', 'Production and Dispatch', 'Payment Collection'] },
+  hiring: { label: 'Hiring', tabs: ['Manpower Requisition', 'Interview and Offer', 'Onboarding'] },
+  service: { label: 'Service', tabs: ['Complaint', 'Visit and Repair', 'Closure'] },
+  blank: { label: 'Start blank', tabs: ['My first FMS'] }
+};
+const cv = $('#cv'), world = $('#world'), gN = $('#gNodes'), gE = $('#gEdges'), gH = $('#gHandles'), gT = $('#gTemp'), stage = $('#stage');
+
+let ws = null, flows = {}, K = null, flow = null;
+let selN = new Set(), selE = null, view = { x: 130, y: 100, k: .85 }, views = {};
+let undoS = {}, redoS = {}, clip = null, snapOn = true, spaceDown = false, drag = null;
+let helpOn = true, me = null;
+let legacy = [], drawerOn = false;
+
+/* ============ helpers */
+const clone = o => JSON.parse(JSON.stringify(o));
+const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, m => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[m]);
+function el(tag, attrs, parent) { const e = document.createElementNS(NS, tag); for (const k in attrs || {}) if (attrs[k] != null) e.setAttribute(k, attrs[k]); if (parent) parent.appendChild(e); return e; }
+function toast(t) { const x = $('#toast'); x.textContent = t; x.classList.add('on'); clearTimeout(toast.t); toast.t = setTimeout(() => x.classList.remove('on'), 3200); }
+const g10 = v => Math.round(v / 10) * 10;
+const uid = p => p + Math.random().toString(36).slice(2, 7) + (Date.now() % 100000).toString(36);
+const sz = n => [n.w || DEF[n.type][0], n.h || DEF[n.type][1]];
+const node = id => flow && flow.nodes.find(n => n.id === id);
+const edge = id => flow && flow.edges.find(e => e.id === id);
+const isStep = n => n && (n.type === 'task' || n.type === 'dec');
+const tab = id => ws && ws.tabs.find(t => t.id === (id || K));
+const tabColor = () => (tab() && tab().color) || COLORS[0];
+const isYes = l => /^\s*yes/i.test(l || ''), isNo = l => /^\s*no/i.test(l || '');
+const lsGet = k => { try { return localStorage.getItem(k); } catch (e) { return null; } };
+const lsSet = (k, v) => { try { localStorage.setItem(k, v); } catch (e) { } };
+function sheetId(u) { const m = /docs\.google\.com\/spreadsheets\/d\/([\w-]{20,})/.exec(u || ''); return m ? m[1] : null; }
+function templateCopyUrl() { const id = sheetId(ws && ws.template); return id ? `https://docs.google.com/spreadsheets/d/${id}/copy` : ((ws && ws.template) || TEMPLATE); }
+function whenText(w) {
+  if (!w) return '';
+  if (w.kind === 'none') return 'Whenever needed';
+  if (w.kind === 'tat') { const h = (w.hours === '' || w.hours == null) ? '?' : w.hours; const f = w.from && node(w.from); return h + ' h' + (f ? ' from ' + (f.code || 'start') : ''); }
+  if (w.kind === 'before') return (+w.days ? 'T-' + w.days : 'On') + ' ' + (w.field || 'date');
+  if (w.kind === 'clock') { const a = +w.after || 0; return 'By ' + (w.time || '18:00') + (a === 0 ? ' same day' : a === 1 ? ' next day' : ' +' + a + ' days'); }
+  return '';
+}
+const label = n => n ? ((isStep(n) && n.code ? n.code + ' ' : '') + (n.what || (n.type === 'start' ? 'Start' : 'End'))) : '';
+
+/* ============ text measuring and layout */
+const mctx = document.createElement('canvas').getContext('2d');
+const twc = {};
+function tw(t, s, w, i) { const k = t + '|' + s + '|' + w + '|' + (i ? 1 : 0); if (twc[k]) return twc[k]; mctx.font = (i ? 'italic ' : '') + (w || 400) + ' ' + s + 'px ' + FONT; const v = mctx.measureText(t).width; if (Object.keys(twc).length < 40000) twc[k] = v; return v; }
+function segsOf(n) {
+  const S = [];
+  if (n.type === 'note') { S.push({ t: n.what || 'Note', s: 12.5, w: 500, c: '#5c4a03', lh: 17 }); return S; }
+  if (isStep(n)) S.push({ hdr: 1, lh: 22 });
+  S.push({ t: n.what || (n.type === 'start' ? 'Start' : n.type === 'end' ? 'End' : 'New step'), s: n.type === 'end' ? 13 : 13.5, w: 650, c: '#121a2b', lh: 18 });
+  if (n.who) S.push({ lab: 'WHO', t: n.who, s: 11.5, w: 600, c: '#93370D', lh: 16, gap: 5 });
+  if (n.how) S.push({ lab: 'HOW', t: n.how, s: 11, w: 400, i: 1, c: '#5d6679', lh: 15, gap: 3 });
+  if (n.type === 'start') S.push({ lab: 'WHEN', t: 'Whenever needed', s: 11, w: 600, c: '#2D5BD7', lh: 15, gap: 3 });
+  return S;
+}
+function layout(n, w, h) {
+  const dec = n.type === 'dec', pill = n.type === 'start' || n.type === 'end', ctr = dec || pill;
+  const x0 = n.type === 'task' ? 20 : 14, xr = 14;
+  const availAt = y => dec ? Math.max(0, w * (1 - 2 * Math.abs(y - h / 2) / h) - 30) : pill ? w - Math.max(30, Math.min(h, 60) * .7) : w - x0 - xr;
+  const segs = segsOf(n);
+  const run = y0 => {
+    const items = []; let y = y0, bad = false;
+    segs.forEach((sg, si) => {
+      if (si && sg.gap) y += sg.gap;
+      if (sg.hdr) { items.push({ hdr: 1, y: y + 13 }); y += sg.lh; return; }
+      const labW = sg.lab ? tw(sg.lab + ' ', 9.5, 700) + 3 : 0;
+      const words = String(sg.t).split(/\s+/).filter(Boolean);
+      let cur = '', first = true, top = y;
+      const push = t => { items.push({ t, y: top + sg.s * .95, sg, lab: first && sg.lab ? sg.lab : null }); first = false; top += sg.lh; };
+      words.forEach(wd => {
+        const lim = availAt(top + sg.lh / 2) - (first ? labW : 0), tryT = cur ? cur + ' ' + wd : wd;
+        if (tw(tryT, sg.s, sg.w, sg.i) <= lim || !cur) { if (!cur && tw(wd, sg.s, sg.w, sg.i) > lim) bad = true; cur = tryT; }
+        else { push(cur); cur = wd; if (tw(wd, sg.s, sg.w, sg.i) > availAt(top + sg.lh / 2)) bad = true; }
+      });
+      push(cur);
+      y = top;
+    });
+    return { items, bottom: y, bad };
+  };
+  let r, y0, overH = false;
+  if (dec) {
+    let tot = run(0).bottom; y0 = h / 2 - tot / 2;
+    for (let i = 0; i < 3; i++) { r = run(y0); tot = r.bottom - y0; y0 = h / 2 - tot / 2; }
+    r = run(y0); overH = y0 < h * .13 || r.bottom > h * .87;
+  } else if (pill) {
+    const tot = run(0).bottom; y0 = Math.max(6, (h - tot) / 2); r = run(y0); overH = r.bottom > h - 5;
+  } else { y0 = n.type === 'task' ? 11 : 12; r = run(y0); overH = r.bottom > h - 9; }
+  return { items: r.items, overH, bad: r.bad, over: overH || r.bad, x0, ctr };
+}
+function fitNode(n) {
+  const [mw, mh] = MIN[n.type], [ow, oh] = sz(n), cx = n.x + ow / 2, cy = n.y + oh / 2;
+  if (n.type === 'dec') {
+    let w = Math.max(mw, 210);
+    for (let i = 0; i < 70; i++) { if (!layout(n, w, Math.round(w * .66)).over) break; w += 12; }
+    n.w = Math.round(w); n.h = Math.round(w * .66);
+  } else {
+    let w = Math.max(ow, mw);
+    for (let j = 0; j < 30 && layout(n, w, 2000).bad; j++) w += 20;
+    let h = mh; while (h < 1400 && layout(n, w, h).overH) h += 4;
+    n.w = w; n.h = h;
+  }
+  if (n.type !== 'task' && n.type !== 'note') { n.x = Math.round(cx - n.w / 2); n.y = Math.round(cy - n.h / 2); }
+}
+function autoFit(n) { if (n.fit !== false) fitNode(n); }
+
+/* ============ geometry (arrows) */
+const center = n => { const [w, h] = sz(n); return { x: n.x + w / 2, y: n.y + h / 2 }; };
+function portPt(n, side) { const [w, h] = sz(n); return { l: { x: n.x, y: n.y + h / 2 }, r: { x: n.x + w, y: n.y + h / 2 }, t: { x: n.x + w / 2, y: n.y }, b: { x: n.x + w / 2, y: n.y + h } }[side]; }
+function autoSides(a, b) {
+  const ca = center(a), cb = center(b), dx = cb.x - ca.x, dy = cb.y - ca.y, [wa] = sz(a), [wb] = sz(b);
+  if (Math.abs(dx) - (wa + wb) / 2 > 10 || (Math.abs(dx) > Math.abs(dy) && Math.abs(dx) > 40)) return dx > 0 ? ['r', 'l'] : ['l', 'r'];
+  return dy > 0 ? ['b', 't'] : ['t', 'b'];
+}
+function nearestSide(n, p) { const [w, h] = sz(n), d = { l: Math.abs(p.x - n.x), r: Math.abs(p.x - n.x - w), t: Math.abs(p.y - n.y), b: Math.abs(p.y - n.y - h) }; return Object.keys(d).sort((a, b) => d[a] - d[b])[0]; }
+function backY(a, b) { return Math.max(a.y + sz(a)[1], b.y + sz(b)[1]) + 30; }
+function backX(a, b) { return Math.max(a.x + sz(a)[0], b.x + sz(b)[0]) + 30; }
+function bez(p0, p1, p2, p3, t) { const u = 1 - t; return { x: u * u * u * p0.x + 3 * u * u * t * p1.x + 3 * u * t * t * p2.x + t * t * t * p3.x, y: u * u * u * p0.y + 3 * u * u * t * p1.y + 3 * u * t * t * p2.y + t * t * t * p3.y }; }
+function geom(e) {
+  const a = node(e.from), b = node(e.to), au = autoSides(a, b), fs = e.fs || au[0], ts = e.ts || au[1];
+  const p1 = portPt(a, fs), p2 = portPt(b, ts), H = s => s === 'l' || s === 'r', st = e.style || 'orth';
+  if (st === 'straight') return { pts: [p1, p2], fs, ts, p1, p2, st };
+  if (st === 'curve') {
+    const k = Math.max(60, Math.hypot(p2.x - p1.x, p2.y - p1.y) / 3), d1 = DIRV[fs], d2 = DIRV[ts];
+    const c1 = { x: p1.x + d1[0] * k, y: p1.y + d1[1] * k }, c2 = { x: p2.x + d2[0] * k, y: p2.y + d2[1] * k };
+    return { pts: [p1, p2], curve: [c1, c2], fs, ts, p1, p2, st, mid: bez(p1, c1, c2, p2, .5) };
+  }
+  const S = 22, a1 = { x: p1.x + DIRV[fs][0] * S, y: p1.y + DIRV[fs][1] * S }, b1 = { x: p2.x + DIRV[ts][0] * S, y: p2.y + DIRV[ts][1] * S };
+  let pts, bend = null;
+  if (H(fs) && H(ts)) {
+    const fwd = (fs === 'r' && ts === 'l' && b1.x >= a1.x) || (fs === 'l' && ts === 'r' && b1.x <= a1.x);
+    if (fwd || fs === ts) {
+      const def = fs === ts ? (fs === 'r' ? Math.max(a1.x, b1.x) : Math.min(a1.x, b1.x)) : (p1.x + p2.x) / 2, mx = e.mid != null ? e.mid : def;
+      pts = Math.abs(p1.y - p2.y) < 1 && e.mid == null && fwd ? [p1, p2] : [p1, { x: mx, y: p1.y }, { x: mx, y: p2.y }, p2];
+      if (pts.length > 2) bend = { axis: 'x', x: mx, y: (p1.y + p2.y) / 2 };
+    } else { const my = e.mid != null ? e.mid : backY(a, b); pts = [p1, a1, { x: a1.x, y: my }, { x: b1.x, y: my }, b1, p2]; bend = { axis: 'y', x: (a1.x + b1.x) / 2, y: my }; }
+  } else if (!H(fs) && !H(ts)) {
+    const fwd = (fs === 'b' && ts === 't' && b1.y >= a1.y) || (fs === 't' && ts === 'b' && b1.y <= a1.y);
+    if (fwd || fs === ts) {
+      const def = fs === ts ? (fs === 'b' ? Math.max(a1.y, b1.y) : Math.min(a1.y, b1.y)) : (p1.y + p2.y) / 2, my = e.mid != null ? e.mid : def;
+      pts = Math.abs(p1.x - p2.x) < 1 && e.mid == null && fwd ? [p1, p2] : [p1, { x: p1.x, y: my }, { x: p2.x, y: my }, p2];
+      if (pts.length > 2) bend = { axis: 'y', x: (p1.x + p2.x) / 2, y: my };
+    } else { const mx = e.mid != null ? e.mid : backX(a, b); pts = [p1, a1, { x: mx, y: a1.y }, { x: mx, y: b1.y }, b1, p2]; bend = { axis: 'x', x: mx, y: (a1.y + b1.y) / 2 }; }
+  } else if (H(fs)) {
+    const ok = (p2.x - p1.x) * DIRV[fs][0] > 10 && (p1.y - p2.y) * DIRV[ts][1] > 10;
+    pts = ok ? [p1, { x: p2.x, y: p1.y }, p2] : [p1, a1, { x: a1.x, y: b1.y }, b1, p2];
+  } else {
+    const ok = (p2.y - p1.y) * DIRV[fs][1] > 10 && (p1.x - p2.x) * DIRV[ts][0] > 10;
+    pts = ok ? [p1, { x: p1.x, y: p2.y }, p2] : [p1, a1, { x: b1.x, y: a1.y }, b1, p2];
+  }
+  pts = pts.filter((p, i) => !i || Math.abs(p.x - pts[i - 1].x) > .5 || Math.abs(p.y - pts[i - 1].y) > .5);
+  return { pts, fs, ts, p1, p2, st, bend };
+}
+function pathD(g) {
+  if (g.curve) return `M${g.p1.x},${g.p1.y} C${g.curve[0].x},${g.curve[0].y} ${g.curve[1].x},${g.curve[1].y} ${g.p2.x},${g.p2.y}`;
+  const p = g.pts, R = 9; let d = `M${p[0].x},${p[0].y}`;
+  for (let i = 1; i < p.length - 1; i++) {
+    const a = p[i - 1], b = p[i], c = p[i + 1], l1 = Math.hypot(b.x - a.x, b.y - a.y), l2 = Math.hypot(c.x - b.x, c.y - b.y), r = Math.min(R, l1 / 2, l2 / 2);
+    if (r < 1) { d += ` L${b.x},${b.y}`; continue; }
+    d += ` L${b.x - (b.x - a.x) / l1 * r},${b.y - (b.y - a.y) / l1 * r} Q${b.x},${b.y} ${b.x + (c.x - b.x) / l2 * r},${b.y + (c.y - b.y) / l2 * r}`;
+  }
+  return d + ` L${p[p.length - 1].x},${p[p.length - 1].y}`;
+}
+function labelPos(g) {
+  if (g.mid) return g.mid;
+  let best = null, bl = -1;
+  for (let i = 0; i < g.pts.length - 1; i++) { const a = g.pts[i], b = g.pts[i + 1], l = Math.abs(a.x - b.x) + Math.abs(a.y - b.y); if (l > bl) { bl = l; best = { x: (a.x + b.x) / 2, y: (a.y + b.y) / 2 }; } }
+  return best;
+}
+function toWorld(ev) { const r = cv.getBoundingClientRect(); return { x: (ev.clientX - r.left - view.x) / view.k, y: (ev.clientY - r.top - view.y) / view.k }; }
+function toScreen(p) { return { x: p.x * view.k + view.x, y: p.y * view.k + view.y }; }
+function bbox(nodes) { let x1 = 1e9, y1 = 1e9, x2 = -1e9, y2 = -1e9; nodes.forEach(n => { const [w, h] = sz(n); x1 = Math.min(x1, n.x); y1 = Math.min(y1, n.y); x2 = Math.max(x2, n.x + w); y2 = Math.max(y2, n.y + h); }); return { x1, y1, x2, y2 }; }
+function applyView() {
+  world.setAttribute('transform', `translate(${view.x},${view.y}) scale(${view.k})`); $('#zPct').textContent = Math.round(view.k * 100) + '%'; drawMini();
+  if (K) views[K] = { ...view };
+  if (flow && !drag) { clearTimeout(applyView.t); applyView.t = setTimeout(() => { if (!document.querySelector('.inl')) renderCanvas(); }, 90); }
+}
+
+/* ============ flow analysis: order, loops, checks */
+function analyze() {
+  const nodes = flow.nodes.filter(n => n.type !== 'note'), ids = new Set(nodes.map(n => n.id));
+  const start = nodes.find(n => n.type === 'start'), out = {};
+  flow.edges.forEach(e => { if (ids.has(e.from) && ids.has(e.to)) (out[e.from] = out[e.from] || []).push(e); });
+  const back = new Set(), st = {};
+  const dfs = id => { st[id] = 1; (out[id] || []).slice().sort((a, b) => node(a.to).x - node(b.to).x || node(a.to).y - node(b.to).y).forEach(e => { if (st[e.to] === 1) back.add(e.id); else if (!st[e.to]) dfs(e.to); }); st[id] = 2; };
+  if (start) dfs(start.id);
+  nodes.slice().sort((a, b) => a.x - b.x).forEach(n => { if (!st[n.id]) dfs(n.id); });
+  const fe = flow.edges.filter(e => !back.has(e.id) && ids.has(e.from) && ids.has(e.to)), indeg = {};
+  nodes.forEach(n => indeg[n.id] = 0); fe.forEach(e => indeg[e.to]++);
+  const ready = nodes.filter(n => !indeg[n.id]), order = [];
+  while (ready.length) {
+    ready.sort((a, b) => (b.type === 'start') - (a.type === 'start') || a.x - b.x || a.y - b.y);
+    const n = ready.shift(); order.push(n);
+    fe.filter(e => e.from === n.id).forEach(e => { if (--indeg[e.to] === 0) ready.push(node(e.to)); });
+  }
+  const preds = {}; fe.forEach(e => (preds[e.to] = preds[e.to] || []).push(e));
+  return { order, back, preds, start, fe };
+}
+function checks() {
+  const A = analyze(), W = [], nodes = flow.nodes.filter(n => n.type !== 'note');
+  const starts = nodes.filter(n => n.type === 'start');
+  if (!starts.length) W.push({ m: 'Add a Start box: the entry event that fills the form.' });
+  if (starts.length > 1) W.push({ m: 'There are ' + starts.length + ' Start boxes. An FMS has one entry event; split it into two tabs if needed.', id: starts[1].id });
+  if (!flow.form.length || !String(flow.form[0].label || '').trim()) W.push({ m: 'Name the unique ID form field on the Start box (like PO Number).', id: starts[0] && starts[0].id });
+  nodes.forEach(n => {
+    const outs = flow.edges.filter(e => e.from === n.id), ins = flow.edges.filter(e => e.to === n.id), nm = label(n);
+    if (isStep(n) && !String(n.who || '').trim()) W.push({ m: nm + ': add WHO, one person or role.', id: n.id });
+    if (n.type !== 'start' && !ins.length) W.push({ m: nm + ': no arrow comes in.', id: n.id });
+    if (n.type !== 'end' && !outs.length) W.push({ m: nm + ': no arrow goes out.', id: n.id });
+    if (n.type === 'dec') {
+      if (outs.length !== 2) W.push({ m: nm + ': a decision needs exactly two arrows out, Yes and No.', id: n.id });
+      else if (!(outs.some(e => isYes(e.label)) && outs.some(e => isNo(e.label)))) W.push({ m: nm + ': label its arrows Yes and No. BMP decisions are Yes / No only.', id: n.id });
+    }
+    if (isStep(n) && n.when && n.when.kind === 'before' && !String(n.when.field || '').trim()) W.push({ m: nm + ': pick the future date column for WHEN.', id: n.id });
+    if (isStep(n) && n.when && n.when.kind === 'tat' && (n.when.hours === '' || n.when.hours == null)) W.push({ m: nm + ': set the TAT hours for WHEN.', id: n.id });
+  });
+  A.back.forEach(id => { const e = edge(id); W.push({ m: 'Arrow ' + label(node(e.from)) + ' back to ' + label(node(e.to)) + ' is a loop. A sheet runs left to right, so a loop cannot be a column: close the row and raise a new one instead.', id: e.from }); });
+  const steps = nodes.filter(isStep);
+  if (steps.length > 15) W.push({ m: steps.length + ' steps. Above 15, think about splitting into two FMS tabs linked by the unique ID.' });
+  const codes = {}; steps.forEach(n => { if (n.code) { if (codes[n.code]) W.push({ m: 'Step code ' + n.code + ' is used twice. Press S01 in the toolbar to renumber.', id: n.id }); codes[n.code] = 1; } });
+  return W;
+}
+
+/* ============ render */
+function render() { renderCanvas(); renderIns(); renderTop(); renderTabs(); }
+function renderCanvas() {
+  gN.textContent = ''; gE.textContent = ''; gH.textContent = '';
+  if (!flow) { drawMini(); return; }
+  flow.edges = flow.edges.filter(e => node(e.from) && node(e.to));
+  const u = 1 / Math.min(1, view.k);
+  flow.edges.forEach(e => {
+    const gm = geom(e), on = selE === e.id, d = pathD(gm);
+    const g = el('g', { class: 'edge' + (on ? ' sel' : ''), 'data-id': e.id }, gE);
+    el('path', { class: 'e', d, fill: 'none', stroke: '#5b6577', 'stroke-width': 1.8, 'marker-end': on ? 'url(#arws)' : 'url(#arw)' }, g);
+    el('path', { class: 'hit', d }, g);
+    if (e.label) {
+      const m = labelPos(gm), lg = el('g', { class: 'elab', 'data-id': e.id }, g), w = tw(e.label, 11, 700) + 18;
+      const c = isYes(e.label) ? '#067647' : isNo(e.label) ? '#B42318' : '#344054', f = isYes(e.label) ? '#ECFDF3' : isNo(e.label) ? '#FEF3F2' : '#fff', s = isYes(e.label) ? '#ABEFC6' : isNo(e.label) ? '#FECDCA' : '#d0d6e2';
+      el('rect', { x: m.x - w / 2, y: m.y - 10.5, width: w, height: 21, rx: 10.5, fill: f, stroke: s }, lg);
+      el('text', { x: m.x, y: m.y + 4, fill: c, 'font-size': 11, 'font-weight': 700, 'text-anchor': 'middle', 'font-family': FONT }, lg).textContent = e.label;
+    }
+    if (on) {
+      el('circle', { class: 'eh', cx: gm.p1.x, cy: gm.p1.y, r: 6.5 * u, 'stroke-width': 2.2 * u, 'data-id': e.id, 'data-end': 'from' }, gH);
+      el('circle', { class: 'eh', cx: gm.p2.x, cy: gm.p2.y, r: 6.5 * u, 'stroke-width': 2.2 * u, 'data-id': e.id, 'data-end': 'to' }, gH);
+      if (gm.bend) el('rect', { class: 'bh', x: gm.bend.x - 6 * u, y: gm.bend.y - 6 * u, width: 12 * u, height: 12 * u, rx: 2 * u, 'stroke-width': 2.2 * u, 'data-id': e.id }, gH);
+    }
+  });
+  const col = tabColor();
+  flow.nodes.forEach(n => {
+    const [w, h] = sz(n), on = selN.has(n.id);
+    const bad = n.type === 'end' && /reject|cancel|not |stop|fail/i.test(n.what || '');
+    const g = el('g', { class: 'node ' + n.type + (on ? ' sel' : ''), 'data-id': n.id, transform: `translate(${n.x},${n.y})` }, gN);
+    const pu = 34 * u; el('rect', { class: 'pad', x: -pu, y: -pu, width: w + 2 * pu, height: h + 2 * pu }, g);
+    let shape;
+    if (n.type === 'dec') shape = ['polygon', { points: `${w / 2},0 ${w},${h / 2} ${w / 2},${h} 0,${h / 2}`, fill: '#FFF7E1', stroke: '#E2B33C' }];
+    else if (n.type === 'start') shape = ['rect', { width: w, height: h, rx: Math.min(h / 2, 30), fill: '#EEF3FF', stroke: '#8eabf2' }];
+    else if (n.type === 'end') shape = ['rect', { width: w, height: h, rx: Math.min(h / 2, 30), fill: bad ? '#FEF3F2' : '#E9F7EF', stroke: bad ? '#F4A09A' : '#63c194' }];
+    else if (n.type === 'note') shape = ['path', { d: `M0,0 H${w - 16} L${w},16 V${h} H0 Z`, fill: '#FFFBE0', stroke: '#f0d75a' }];
+    else shape = ['rect', { width: w, height: h, rx: 10, fill: '#fff', stroke: '#d5dbe6' }];
+    el(shape[0], { class: 'box', ...shape[1], 'stroke-width': 1.4, filter: 'url(#sh)' }, g);
+    const cp = el('clipPath', { id: 'cp_' + n.id }, g); el(shape[0], shape[1], cp);
+    const tg = el('g', { 'clip-path': `url(#cp_${n.id})`, 'font-family': FONT }, g);
+    if (n.type === 'task') el('rect', { width: 5, height: h, fill: col }, tg);
+    const lay = layout(n, w, h);
+    drawText(tg, n, w, lay);
+    if (lay.over) {
+      const ox = n.type === 'dec' ? w / 2 : w - 13, oy = n.type === 'dec' ? h - 18 : h - 13, og = el('g', { class: 'ovf', transform: `translate(${ox},${oy})` }, g);
+      el('circle', { r: 9, fill: '#F79009', stroke: '#fff', 'stroke-width': 2 }, og);
+      [-3.5, 0, 3.5].forEach(dx => el('circle', { cx: dx, cy: 0, r: 1.3, fill: '#fff' }, og));
+    }
+    ['l', 'r', 't', 'b'].forEach(s => {
+      const p = portPt({ ...n, x: 0, y: 0 }, s);
+      el('circle', { class: 'port', cx: p.x, cy: p.y, r: 5.5 * u, 'stroke-width': 2 * u, 'data-port': s }, g);
+      if (n.type === 'end' || n.type === 'note') return;
+      const qx = p.x + DIRV[s][0] * 20 * u, qy = p.y + DIRV[s][1] * 20 * u, rot = { r: 0, b: 90, l: 180, t: 270 }[s];
+      const q = el('g', { class: 'qa', 'data-dir': s, transform: `translate(${qx},${qy}) rotate(${rot}) scale(${u})` }, g);
+      el('circle', { r: 11, fill: 'transparent' }, q); el('path', { d: 'M-5,-6.5 L7,0 L-5,6.5 Z' }, q);
+    });
+  });
+  if (selN.size === 1 && (!drag || drag.kind === 'resize')) {
+    const n = node([...selN][0]);
+    if (n) {
+      const [w, h] = sz(n), hs = 8 * u;
+      if (n.type === 'dec') el('rect', { class: 'selbox', x: n.x, y: n.y, width: w, height: h, 'stroke-width': u }, gH);
+      [['nw', 0, 0], ['n', .5, 0], ['ne', 1, 0], ['e', 1, .5], ['se', 1, 1], ['s', .5, 1], ['sw', 0, 1], ['w', 0, .5]].forEach(([d, fx, fy]) => {
+        el('rect', { class: 'rh', 'data-dir': d, 'data-id': n.id, x: n.x + w * fx - hs / 2, y: n.y + h * fy - hs / 2, width: hs, height: hs, rx: 2 * u, 'stroke-width': 1.6 * u, style: `cursor:${d}-resize` }, gH);
+      });
+    }
+  }
+  const steps = flow.nodes.filter(isStep).length, hc = $('#hintcard');
+  hc.hidden = steps > 0;
+  if (!steps) hc.innerHTML = '<b>Draw your process</b>Hover the Start box and click a blue arrow to add the next step, or drag an Action or Decision in from the left. Every box carries What, Who, How and When.';
+  drawMini(); renderTop();
+}
+function drawText(tg, n, w, lay) {
+  const cx = w / 2;
+  lay.items.forEach(it => {
+    if (it.hdr) {
+      const code = n.code || '', wt = whenText(n.when), dec = n.type === 'dec';
+      const cw = code ? tw(code, 10.5, 700) + 14 : 0, ww = wt ? tw('WHEN ', 9, 700) + tw(wt, 10.5, 600) + 2 : 0;
+      let x = lay.ctr ? cx - (cw + (wt ? (code ? 7 : 0) + ww : 0)) / 2 : lay.x0;
+      if (code) {
+        el('rect', { x, y: it.y - 11.5, width: cw, height: 17, rx: 5, fill: dec ? '#FBE7B0' : '#E6EDFF' }, tg);
+        el('text', { x: x + 7, y: it.y + 1, 'font-size': 10.5, 'font-weight': 700, fill: dec ? '#7a5200' : '#2448b5' }, tg).textContent = code;
+        x += cw + 7;
+      }
+      if (wt) {
+        const t = el('text', { x, y: it.y + 1, 'font-size': 10.5, 'font-weight': 600, fill: '#344054' }, tg);
+        el('tspan', { 'font-size': 9, 'font-weight': 700, fill: '#98a2b3' }, t).textContent = 'WHEN ';
+        el('tspan', {}, t).textContent = wt;
+      }
+      return;
+    }
+    const sg = it.sg;
+    const t = el('text', { x: lay.ctr ? cx : lay.x0, y: it.y, 'font-size': sg.s, 'font-weight': sg.w, fill: sg.c, 'text-anchor': lay.ctr ? 'middle' : 'start', 'font-style': sg.i ? 'italic' : null }, tg);
+    if (it.lab) el('tspan', { 'font-size': 9.5, 'font-weight': 700, fill: '#98a2b3', 'font-style': 'normal' }, t).textContent = it.lab + ' ';
+    el('tspan', {}, t).textContent = it.t;
+  });
+}
+function drawMini() {
+  const ms = $('#miniSvg'); ms.textContent = '';
+  if (!flow || !flow.nodes.length) return;
+  const b = bbox(flow.nodes), pad = 60, W = b.x2 - b.x1 + pad * 2, H = b.y2 - b.y1 + pad * 2;
+  ms.setAttribute('viewBox', `${b.x1 - pad} ${b.y1 - pad} ${W} ${H}`);
+  flow.edges.forEach(e => { if (node(e.from) && node(e.to)) el('path', { d: pathD(geom(e)), fill: 'none', stroke: '#a3acbb', 'stroke-width': Math.max(4, W / 260) }, ms); });
+  flow.nodes.forEach(n => { const [w, h] = sz(n); el('rect', { x: n.x, y: n.y, width: w, height: h, rx: 12, fill: n.type === 'dec' ? '#f3d98a' : n.type === 'end' ? '#a9dcbc' : n.type === 'note' ? '#fff1a8' : n.type === 'start' ? '#b9cbf7' : '#93aee8' }, ms); });
+  const r = cv.getBoundingClientRect();
+  el('rect', { x: -view.x / view.k, y: -view.y / view.k, width: r.width / view.k, height: r.height / view.k, fill: 'rgba(45,91,215,.07)', stroke: '#2D5BD7', 'stroke-width': Math.max(4, W / 200), rx: 8 }, ms);
+}
+$('#mini').addEventListener('pointerdown', ev => {
+  if (!flow || !flow.nodes.length) return;
+  const ms = $('#miniSvg'), pt = ms.createSVGPoint(); pt.x = ev.clientX; pt.y = ev.clientY;
+  const p = pt.matrixTransform(ms.getScreenCTM().inverse()), r = cv.getBoundingClientRect();
+  view.x = r.width / 2 - p.x * view.k; view.y = r.height / 2 - p.y * view.k; applyView();
+});
+function renderTop() {
+  if (!ws) return;
+  $('#wsName').textContent = ws.name || 'Workspace';
+  const t = tab(); if (!t) return;
+  $('#tabTitle').textContent = t.name;
+  const p = $('#sheetPill'); p.className = 'pill ' + (t.sheetUrl ? 'ok' : 'no'); $('#sheetPillT').textContent = t.sheetUrl ? 'Sheet linked' : 'No sheet linked';
+  $('#bUndo').disabled = !(undoS[K] || []).length; $('#bRedo').disabled = !(redoS[K] || []).length;
+  const bn = $('#banner');
+  if (!t.sheetUrl && !t.bannerOff) {
+    bn.hidden = false;
+    bn.innerHTML = `<span><b>Not linked yet.</b> Draw the flow, then link this tab to its own copy of the BCI FMS sheet.</span><button class="btn sm pri" id="bnLink">Link a sheet</button><button class="x" id="bnX" title="Hide this">&times;</button>`;
+    $('#bnLink').onclick = () => openLink(); $('#bnX').onclick = () => { t.bannerOff = true; touch('ws'); renderTop(); };
+  } else bn.hidden = true;
+}
+
+/* ============ inspector */
+const F = (lab, html, w) => `<div class="f"><label>${w ? `<span class="w">${w}</span>` : ''}${lab}</label>${html}</div>`;
+function renderIns() {
+  const ins = $('#ins');
+  if (!flow) { ins.innerHTML = ''; return; }
+  if (selE && edge(selE)) return edgeIns(ins);
+  if (selN.size > 1) return multiIns(ins);
+  if (selN.size === 1 && node([...selN][0])) return nodeIns(ins, node([...selN][0]));
+  tabIns(ins);
+}
+function buildStats() { const G = guide(), tot = G.filter(c => !c.auto).length, done = G.filter(c => !c.auto && c.state === 'done').length, chg = G.filter(c => c.state === 'chg').length; return { tot, done, chg }; }
+function tabIns(ins) {
+  const t = tab(), steps = flow.nodes.filter(isStep), W = checks(), bs = buildStats();
+  ins.innerHTML = `<div class="ihead"><span class="badge" style="background:${t.color}1a;color:${t.color}">FMS tab</span></div>
+    <input class="title-in" id="tName" value="${esc(t.name)}" data-help="Tab name|Name this FMS the way the team says it, like Purchase Order. It becomes the Process name in the BMP Add First Step dialog.">
+    <div class="stats"><div class="stat"><b>${steps.length}</b><span>steps</span></div><div class="stat"><b>${steps.filter(n => n.type === 'dec').length}</b><span>decisions</span></div><div class="stat"><b>${flow.form.length}</b><span>form fields</span></div></div>
+    <div class="sect">Google Sheet</div>
+    ${t.sheetUrl ? `<div class="good">Linked${t.sheetName ? ' to <b>' + esc(t.sheetName) + '</b>' : ' to your copy of the BCI FMS sheet'}.</div><div class="row2" style="margin-top:8px"><a class="btn sm" href="${esc(t.sheetUrl)}" target="_blank" rel="noopener">Open sheet</a><button class="btn sm" id="iLink">Change link</button></div>`
+      : `<p class="hint">Each FMS tab runs on its own copy of the BCI FMS sheet in ${esc(me ? me.email : 'your')} Drive, with the BMP Formulas left exactly as they are.</p><button class="btn pri block" id="iLink" data-help="Link a sheet|Creates this FMS sheet in your Google Drive from the BCI template, or links one you already have.">${mcp ? 'Create or link the sheet' : 'Link a sheet'}</button>`}
+    <div class="sect">Build in the sheet</div>
+    <div class="bar"><i style="width:${bs.tot ? Math.round(bs.done / bs.tot * 100) : 0}%"></i></div>
+    <p class="hint">${bs.done} of ${bs.tot} menu steps done${bs.chg ? `, <b style="color:var(--warn)">${bs.chg} changed since you built them</b>` : ''}.</p>
+    <button class="btn block" id="iGuide">Open the build guide</button>
+    <div class="sect">Checks</div>
+    ${W.length ? W.map((w, i) => `<div class="issue" data-i="${i}"><i>!</i><span>${esc(w.m)}</span></div>`).join('') : '<div class="good">All good: every step has an owner, decisions have Yes and No, and the unique ID is set.</div>'}
+    <div class="sect">How to</div>
+    <p class="hint">Click any box to fill <b>What, Who, How, When</b>. Drag a box corner to resize it. Turn <b>Help</b> on in the top bar and hover anything to learn what it does.</p>`;
+  $('#tName').onchange = e => { const v = e.target.value.trim(); if (v) { t.name = v; touch('ws'); renderTabs(); renderTop(); } };
+  $('#iLink').onclick = () => openLink();
+  $('#iGuide').onclick = () => openGuide();
+  ins.querySelectorAll('.issue').forEach(x => x.onclick = () => { const w = W[+x.dataset.i]; if (w.id && node(w.id)) { selN = new Set([w.id]); selE = null; render(); focusNode(node(w.id)); } });
+}
+function colOptions(except) {
+  const o = [];
+  flow.form.forEach(f => f.label && o.push(f.label));
+  flow.nodes.forEach(n => { if (n.extra) n.extra.split(',').map(s => s.trim()).filter(Boolean).forEach(c => o.push(c)); });
+  flow.nodes.filter(n => isStep(n) && n.id !== except).forEach(n => o.push((n.code ? n.code + ' ' : '') + 'Actual'));
+  return [...new Set(o)].map(v => `<option value="${esc(v)}">`).join('');
+}
+function nodeIns(ins, n) {
+  const T = { task: 'Action step', dec: 'Decision', start: 'Start', end: 'End', note: 'Note' }[n.type];
+  const w = n.when || { kind: 'tat', hours: 8 };
+  let h = `<div class="ihead"><span class="badge ${n.type}">${T}</span>${isStep(n) ? `<span class="sp"></span><input class="codei" data-k="code" value="${esc(n.code)}" data-help="Step code|S01, S02... Press S01 in the toolbar to renumber in flow order.">` : ''}</div>`;
+  if (isStep(n)) h += F('Outcome', `<div class="seg" id="iType"><button data-v="task" class="${n.type === 'task' ? 'on' : ''}">Done</button><button data-v="dec" class="${n.type === 'dec' ? 'on' : ''}">Yes / No</button></div>`);
+  const whatLab = n.type === 'start' ? 'Entry event (what starts a new row)' : n.type === 'end' ? 'How the row closes' : n.type === 'note' ? 'Note text' : 'The checkpoint';
+  h += F(whatLab, `<textarea data-k="what" rows="2" data-help="WHAT|One clear checkpoint, like PO approved. Checkpoints, not footsteps.">${esc(n.what)}</textarea>`, n.type === 'note' ? '' : 'WHAT');
+  if (n.type !== 'note') {
+    h += F('One person or role', `<input data-k="who" value="${esc(n.who)}" placeholder="${n.type === 'start' ? 'Who fills the form' : 'If this got stuck, who would you call?'}" data-help="WHO|Exactly one person or role, never a team.">`, 'WHO');
+    h += F('Tool, document or method', `<textarea data-k="how" rows="2" placeholder="ERPNext, phone call, WhatsApp, checklist" data-help="HOW|Where or how the work is done. The detail lives in the ERP or the physical activity, not in the FMS.">${esc(n.how)}</textarea>`, 'HOW');
+  }
+  if (n.type === 'start') {
+    h += F('Timing', `<div class="info">Whenever needed. The form's submission time is the Actual for this step.</div>`, 'WHEN');
+    h += `<div class="sect">Form fields</div><p class="hint">What the person records when a new item enters. Row 1 is the unique ID and becomes column B. Aim for 3 to 5 fields.</p><div id="fRows">` +
+      flow.form.map((f, i) => `<div class="frow"><input data-fi="${i}" value="${esc(f.label)}" placeholder="${i ? 'Field name' : 'Unique ID, like PO Number'}">${i ? `<select data-ft="${i}">${['Text', 'Number', 'Date'].map(t => `<option${f.type === t ? ' selected' : ''}>${t}</option>`).join('')}</select><button class="x" data-fx="${i}" title="Remove">&times;</button>` : `<span class="uidtag" data-help="Unique ID|One value that is different for every item, like PO-2026-001. Always Text. It is how this FMS links to other sheets, reports and the ERP.">UNIQUE ID</span>`}</div>`).join('') +
+      `</div><button class="btn sm" id="fAdd" style="margin-top:6px">+ Add field</button>`;
+  }
+  if (isStep(n)) {
+    const k = w.kind;
+    h += F('Timing method', `<div class="seg" id="iWk"><button data-v="tat" class="${k === 'tat' ? 'on' : ''}">TAT hours</button><button data-v="before" class="${k === 'before' ? 'on' : ''}">Before a date</button><button data-v="clock" class="${k === 'clock' ? 'on' : ''}">Clock time</button></div>`, 'WHEN');
+    h += `<datalist id="dlCols">${colOptions(n.id)}</datalist>`;
+    if (k === 'tat') {
+      const opts = ['<option value="">Auto: the step before it</option>'].concat(flow.nodes.filter(m => (isStep(m) || m.type === 'start') && m.id !== n.id).map(m => `<option value="${m.id}"${w.from === m.id ? ' selected' : ''}>${esc(label(m))}</option>`)).join('');
+      h += `<div class="row2"><div>${F('Working hours', `<input type="number" min="0" step="0.5" data-w="hours" value="${esc(w.hours)}" data-help="TAT|Working hours allowed after the previous step is done. 0.5 = 30 minutes. Office hours, Sundays and holidays are skipped.">`)}</div><div>${F('Counts from', `<select data-w="from">${opts}</select>`)}</div></div>`;
+    } else if (k === 'before') {
+      h += F('Future date column', `<input list="dlCols" data-w="field" value="${esc(w.field)}" placeholder="Committed Date" data-help="Start Date column|The date on the row this step counts back from, like the delivery date.">`);
+      h += `<div class="row2"><div>${F('Days before', `<input type="number" min="0" data-w="days" value="${esc(w.days || 0)}">`)}</div><div>${F('Lead time column', `<input list="dlCols" data-w="lead" value="${esc(w.lead)}" placeholder="optional">`)}</div></div>`;
+    } else {
+      const a = +w.after || 0;
+      h += F('Reference date column', `<input list="dlCols" data-w="ref" value="${esc(w.ref)}" placeholder="Previous step Actual">`);
+      h += `<div class="row2"><div>${F('By time', `<input type="time" data-w="time" value="${esc(w.time || '18:00')}">`)}</div><div>${F('Day', `<select data-w="after">${[[0, 'Same day'], [1, 'Next working day'], [2, 'Day after next'], [3, '3 days'], [5, '5 days'], [7, '7 days']].map(([v, t]) => `<option value="${v}"${a === v ? ' selected' : ''}>${t}</option>`).join('')}</select>`)}</div></div>`;
+    }
+    h += `<details class="more"${n.extra || n.auto || n.inputs || n.note ? ' open' : ''}><summary>More: extra columns, ERP closing, notes</summary>
+      ${F('Extra columns this step adds (comma separated)', `<input data-k="extra" value="${esc(n.extra)}" placeholder="Lead Time, Vendor" data-help="Additional information columns|Built with the Advanced section of Add Step. Use for values that change row to row, like a vendor lead time.">`)}
+      ${F('Closes on its own when (ERP)', `<input data-k="auto" value="${esc(n.auto)}" placeholder="blank = the doer marks it Done">`)}
+      ${F('Asks the doer for', `<input data-k="inputs" value="${esc(n.inputs)}" placeholder="e.g. PO number">`)}
+      ${F('Note', `<textarea data-k="note" rows="2">${esc(n.note)}</textarea>`)}</details>`;
+  }
+  const [bw, bh] = sz(n);
+  h += `<div class="sect">Box size</div><div class="row2"><div>${F('Width', `<input type="number" step="10" min="${MIN[n.type][0]}" data-s="w" value="${Math.round(bw)}">`)}</div><div>${F('Height', `<input type="number" step="10" min="${MIN[n.type][1]}" data-s="h" value="${Math.round(bh)}">`)}</div></div>
+    <div class="row2" style="margin-top:8px"><button class="btn sm" id="iFit" data-help="Fit to text|Sizes the box so all its text shows. The box then keeps fitting itself as you type.">Fit to text</button><label class="sw ${n.fit !== false ? 'on' : ''}" id="iAuto" style="justify-content:flex-end" data-help="Auto size|While on, the box grows and shrinks with its text. Dragging a corner switches it off for this box."><i></i>Auto size</label></div>`;
+  h += `<div class="row2" style="margin-top:18px"><button class="btn sm" id="iDup">Duplicate</button><button class="btn sm danger" id="iDel">Delete</button></div>`;
+  ins.innerHTML = h;
+  let snapped = false;
+  const live = () => { if (!snapped) { snap(); snapped = true; } };
+  ins.querySelectorAll('[data-k]').forEach(x => {
+    x.addEventListener('focus', () => { snapped = false; });
+    x.addEventListener('input', () => { live(); n[x.dataset.k] = x.value; if (x.dataset.k !== 'note' && x.dataset.k !== 'auto' && x.dataset.k !== 'inputs') autoFit(n); renderCanvas(); touch(K); syncSize(); });
+  });
+  ins.querySelectorAll('[data-w]').forEach(x => {
+    const fn = () => { live(); const k = x.dataset.w; let v = x.value; if (k === 'hours') v = v === '' ? '' : Number(v); if (k === 'days' || k === 'after') v = Number(v || 0); n.when = { ...(n.when || {}), [k]: v }; autoFit(n); renderCanvas(); touch(K); syncSize(); };
+    x.addEventListener('input', fn); x.addEventListener('change', fn); x.addEventListener('focus', () => { snapped = false; });
+  });
+  ins.querySelectorAll('[data-s]').forEach(x => x.addEventListener('change', () => { snap(); const v = Math.max(MIN[n.type][x.dataset.s === 'w' ? 0 : 1], Number(x.value || 0)); n[x.dataset.s] = v; n.fit = false; renderCanvas(); touch(K); renderIns(); }));
+  $$('#iType button').forEach(b => b.onclick = () => setType(n, b.dataset.v));
+  $$('#iWk button').forEach(b => b.onclick = () => {
+    if ((n.when || {}).kind === b.dataset.v) return; snap(); const v = b.dataset.v, prev = (n.when && n.when.field) || '';
+    n.when = v === 'tat' ? { kind: 'tat', hours: 8 } : v === 'before' ? { kind: 'before', field: prev || 'Committed Date', days: 1, lead: '' } : { kind: 'clock', ref: '', time: ws.close || '18:00', after: 0 };
+    autoFit(n); render(); touch(K);
+  });
+  ins.querySelectorAll('[data-fi]').forEach(x => x.addEventListener('input', () => { flow.form[+x.dataset.fi].label = x.value; touch(K); }));
+  ins.querySelectorAll('[data-fi]').forEach(x => x.addEventListener('change', () => renderCanvas()));
+  ins.querySelectorAll('[data-ft]').forEach(x => x.addEventListener('change', () => { flow.form[+x.dataset.ft].type = x.value; touch(K); }));
+  ins.querySelectorAll('[data-fx]').forEach(x => x.onclick = () => { snap(); flow.form.splice(+x.dataset.fx, 1); touch(K); renderIns(); });
+  const fa = $('#fAdd'); if (fa) fa.onclick = () => { snap(); flow.form.push({ label: '', type: 'Text' }); touch(K); renderIns(); const ins2 = $$('#fRows [data-fi]'); ins2[ins2.length - 1].focus(); };
+  $('#iFit').onclick = () => { snap(); n.fit = true; fitNode(n); render(); touch(K); };
+  $('#iAuto').onclick = () => { snap(); n.fit = n.fit === false; if (n.fit) fitNode(n); render(); touch(K); };
+  $('#iDel').onclick = () => delSel(); $('#iDup').onclick = () => duplicate();
+  function syncSize() { const [a, b] = sz(n), x = ins.querySelector('[data-s=w]'), y = ins.querySelector('[data-s=h]'); if (x && document.activeElement !== x) x.value = Math.round(a); if (y && document.activeElement !== y) y.value = Math.round(b); }
+}
+function edgeIns(ins) {
+  const e = edge(selE), a = node(e.from), b = node(e.to);
+  const sideSel = (id, cur) => `<select id="${id}">${[['', 'Auto'], ['l', 'Left'], ['r', 'Right'], ['t', 'Top'], ['b', 'Bottom']].map(([v, t]) => `<option value="${v}"${(cur || '') === v ? ' selected' : ''}>${t}</option>`).join('')}</select>`;
+  const std = ['', 'Yes', 'No'];
+  ins.innerHTML = `<div class="ihead"><span class="badge">Arrow</span></div><p class="hint" style="margin-top:8px">From <b>${esc(label(a))}</b> to <b>${esc(label(b))}</b>. Drag the round ends onto another box to reconnect, or the orange square to move the bend.</p>` +
+    F('Label', `<div class="seg" id="eLab">${std.map(v => `<button data-v="${v}" class="${(e.label || '') === v ? 'on' : ''}">${v || 'None'}</button>`).join('')}</div>`) +
+    F('Or your own label', `<input id="eTxt" value="${esc(std.includes(e.label || '') ? '' : e.label)}" placeholder="e.g. Yes, part accepted">`) +
+    F('Line style', `<div class="seg" id="eSt">${[['orth', 'Elbow'], ['straight', 'Straight'], ['curve', 'Curved']].map(([v, t]) => `<button data-v="${v}" class="${(e.style || 'orth') === v ? 'on' : ''}">${t}</button>`).join('')}</div>`) +
+    `<div class="row2"><div>${F('Leaves from', sideSel('eFs', e.fs))}</div><div>${F('Enters at', sideSel('eTs', e.ts))}</div></div>` +
+    `<div class="row2" style="margin-top:16px"><button class="btn sm" id="eReset">Reset route</button><button class="btn sm" id="eRev">Reverse</button></div><div class="row2" style="margin-top:8px"><button class="btn sm danger" id="eDel">Delete arrow</button></div>`;
+  $$('#eLab button').forEach(btn => btn.onclick = () => { snap(); e.label = btn.dataset.v; render(); touch(K); });
+  $$('#eSt button').forEach(btn => btn.onclick = () => { snap(); e.style = btn.dataset.v; delete e.mid; render(); touch(K); });
+  $('#eTxt').onchange = ev => { snap(); e.label = ev.target.value.trim(); render(); touch(K); };
+  $('#eFs').onchange = ev => { snap(); if (ev.target.value) e.fs = ev.target.value; else delete e.fs; delete e.mid; render(); touch(K); };
+  $('#eTs').onchange = ev => { snap(); if (ev.target.value) e.ts = ev.target.value; else delete e.ts; delete e.mid; render(); touch(K); };
+  $('#eReset').onclick = () => { snap(); delete e.fs; delete e.ts; delete e.mid; delete e.style; render(); touch(K); };
+  $('#eDel').onclick = () => delSel();
+  $('#eRev').onclick = () => { snap(); [e.from, e.to] = [e.to, e.from]; delete e.fs; delete e.ts; delete e.mid; render(); touch(K); };
+}
+function multiIns(ins) {
+  ins.innerHTML = `<div class="ihead"><span class="badge">${selN.size} selected</span></div><p class="hint" style="margin-top:8px">Drag any of them to move them together.</p>
+    <div class="lab">Align</div><div class="grid3">
+      <button class="btn sm" data-al="left">Left</button><button class="btn sm" data-al="center">Centre</button><button class="btn sm" data-al="right">Right</button>
+      <button class="btn sm" data-al="top">Top</button><button class="btn sm" data-al="middle">Middle</button><button class="btn sm" data-al="bottom">Bottom</button></div>
+    <div class="lab">Spacing</div><div class="row2"><button class="btn sm" data-al="dh">Even across</button><button class="btn sm" data-al="dv">Even down</button></div>
+    <div class="row2" style="margin-top:6px"><button class="btn sm" data-al="row">Make a row</button><button class="btn sm" data-al="col">Make a column</button></div>
+    <div class="lab">Size</div><div class="row2"><button class="btn sm" id="mSame">Same size as first</button><button class="btn sm" id="mFit">Fit all to text</button></div>
+    <div class="row2" style="margin-top:18px"><button class="btn sm" id="mDup">Duplicate</button><button class="btn sm" id="mCopy">Copy</button><button class="btn sm danger" id="mDel">Delete</button></div>`;
+  ins.querySelectorAll('[data-al]').forEach(b => b.onclick = () => align(b.dataset.al));
+  $('#mDup').onclick = duplicate; $('#mDel').onclick = delSel; $('#mCopy').onclick = () => { copySel(); toast('Copied. Ctrl + V to paste.'); };
+  $('#mFit').onclick = () => { snap(); selN.forEach(id => { const n = node(id); n.fit = true; fitNode(n); }); render(); touch(K); };
+  $('#mSame').onclick = () => { snap(); const ns = [...selN].map(node), f = ns[0]; ns.forEach(n => { if (n.type === f.type) { const c = center(n); n.w = f.w; n.h = f.h; n.fit = false; n.x = c.x - n.w / 2; n.y = c.y - n.h / 2; } }); render(); touch(K); };
+}
+function setType(n, t) { if (n.type === t) return; snap(); const c = center(n); n.type = t; if (n.fit !== false) fitNode(n); else { n.w = Math.max(n.w, MIN[t][0]); n.h = Math.max(n.h, MIN[t][1]); } n.x = c.x - sz(n)[0] / 2; n.y = c.y - sz(n)[1] / 2; render(); touch(K); }
+
+/* ============ undo */
+function snap() { const u = undoS[K] = undoS[K] || []; u.push(JSON.stringify(flow)); if (u.length > 200) u.shift(); redoS[K] = []; }
+function doUndo() { const u = undoS[K] || []; if (!u.length) return; (redoS[K] = redoS[K] || []).push(JSON.stringify(flow)); flows[K] = flow = JSON.parse(u.pop()); clearSel(); render(); touch(K); }
+function doRedo() { const r = redoS[K] || []; if (!r.length) return; (undoS[K] = undoS[K] || []).push(JSON.stringify(flow)); flows[K] = flow = JSON.parse(r.pop()); clearSel(); render(); touch(K); }
+function clearSel() { selN = new Set(); selE = null; }
+
+/* ============ edit actions */
+function nextCode() { let m = 0; flow.nodes.forEach(n => { const x = /^S(\d+)/.exec(n.code || ''); if (x) m = Math.max(m, +x[1]); }); return 'S' + String(m + 1).padStart(2, '0'); }
+function makeNode(type, cx, cy) {
+  const n = { id: uid('n'), type, x: 0, y: 0, fit: true };
+  if (type === 'task') Object.assign(n, { code: nextCode(), what: 'New step', who: '', how: '', when: { kind: 'tat', hours: 8 } });
+  if (type === 'dec') Object.assign(n, { code: nextCode(), what: 'Approved?', who: '', how: '', when: { kind: 'tat', hours: 8 } });
+  if (type === 'start') Object.assign(n, { code: 'Entry', what: 'New item received', who: '', how: '', when: { kind: 'none' } });
+  if (type === 'end') Object.assign(n, { code: 'End', what: 'Closed' });
+  if (type === 'note') Object.assign(n, { what: 'Note' });
+  [n.w, n.h] = DEF[type]; fitNode(n);
+  n.x = g10(cx - n.w / 2); n.y = g10(cy - n.h / 2);
+  return n;
+}
+function addNode(type, x, y, edit) {
+  if (type === 'start' && flow.nodes.some(n => n.type === 'start')) toast('This FMS already has a Start. Most FMSes have one entry event.');
+  snap(); const n = makeNode(type, x, y); flow.nodes.push(n); selN = new Set([n.id]); selE = null; render(); touch(K);
+  if (edit !== false) setTimeout(() => inlineNode(n), 30);
+  return n;
+}
+function quickAdd(from, dir) {
+  snap();
+  const c = center(from), [w, h] = sz(from), gap = 80;
+  const n = makeNode('task', 0, 0), [nw, nh] = sz(n);
+  let nx = c.x + DIRV[dir][0] * (w / 2 + gap + nw / 2), ny = c.y + DIRV[dir][1] * (h / 2 + gap + nh / 2);
+  n.x = g10(nx - nw / 2); n.y = g10(ny - nh / 2);
+  let tries = 0;
+  while (tries++ < 10 && flow.nodes.some(o => { const [ow, oh] = sz(o); return n.x < o.x + ow + 20 && n.x + nw + 20 > o.x && n.y < o.y + oh + 20 && n.y + nh + 20 > o.y; })) { if (dir === 'l' || dir === 'r') n.y += nh + 50; else n.x += nw + 60; }
+  flow.nodes.push(n);
+  let lab = ''; if (from.type === 'dec') { const outs = flow.edges.filter(e => e.from === from.id); lab = !outs.some(e => isYes(e.label)) ? 'Yes' : !outs.some(e => isNo(e.label)) ? 'No' : ''; }
+  flow.edges.push({ id: uid('e'), from: from.id, to: n.id, label: lab, fs: dir, ts: OPP[dir] });
+  selN = new Set([n.id]); selE = null; render(); touch(K); setTimeout(() => inlineNode(n), 30);
+}
+function delSel() {
+  if (selE) { snap(); flow.edges = flow.edges.filter(e => e.id !== selE); selE = null; render(); touch(K); return; }
+  if (!selN.size) return;
+  const ids = [...selN];
+  snap(); flow.nodes = flow.nodes.filter(n => !ids.includes(n.id)); flow.edges = flow.edges.filter(e => !ids.includes(e.from) && !ids.includes(e.to));
+  clearSel(); render(); touch(K);
+}
+function copySel() { if (!selN.size) return; const ids = [...selN]; clip = { nodes: clone(flow.nodes.filter(n => ids.includes(n.id))), edges: clone(flow.edges.filter(e => ids.includes(e.from) && ids.includes(e.to))) }; }
+function paste(at) {
+  if (!clip || !clip.nodes.length) return;
+  snap(); const map = {}, b = bbox(clip.nodes), dx = at ? at.x - b.x1 : 40, dy = at ? at.y - b.y1 : 40;
+  const added = clip.nodes.map(n => { const c = clone(n); c.id = uid('n'); map[n.id] = c.id; c.x = g10(c.x + dx); c.y = g10(c.y + dy); if (isStep(c)) c.code = nextCode(); flow.nodes.push(c); return c; });
+  clip.edges.forEach(e => { const c = clone(e); c.id = uid('e'); c.from = map[e.from]; c.to = map[e.to]; delete c.mid; flow.edges.push(c); });
+  clip = { nodes: clone(added), edges: clone(flow.edges.filter(e => added.some(a => a.id === e.from) && added.some(a => a.id === e.to))) };
+  selN = new Set(added.map(n => n.id)); selE = null; render(); touch(K);
+}
+function duplicate() { if (!selN.size) return; copySel(); const keep = clip; paste(null); clip = keep; }
+function align(how) {
+  const ns = [...selN].map(node); if (ns.length < 2) return; snap();
+  const b = bbox(ns);
+  if (how === 'left') ns.forEach(n => n.x = b.x1);
+  if (how === 'right') ns.forEach(n => n.x = b.x2 - sz(n)[0]);
+  if (how === 'center') { const cx = (b.x1 + b.x2) / 2; ns.forEach(n => n.x = g10(cx - sz(n)[0] / 2)); }
+  if (how === 'top') ns.forEach(n => n.y = b.y1);
+  if (how === 'bottom') ns.forEach(n => n.y = b.y2 - sz(n)[1]);
+  if (how === 'middle') { const cy = (b.y1 + b.y2) / 2; ns.forEach(n => n.y = g10(cy - sz(n)[1] / 2)); }
+  if (how === 'dh' || how === 'dv') {
+    const ax = how === 'dh' ? 'x' : 'y', s = ns.slice().sort((p, q) => center(p)[ax] - center(q)[ax]), f = center(s[0])[ax], l = center(s[s.length - 1])[ax];
+    s.forEach((n, i) => { const c = f + (l - f) * i / (s.length - 1); if (ax === 'x') n.x = g10(c - sz(n)[0] / 2); else n.y = g10(c - sz(n)[1] / 2); });
+  }
+  if (how === 'row') { const s = ns.slice().sort((p, q) => p.x - q.x), cy = center(s[0]).y; let x = s[0].x; s.forEach(n => { n.x = x; n.y = g10(cy - sz(n)[1] / 2); x += sz(n)[0] + 70; }); }
+  if (how === 'col') { const s = ns.slice().sort((p, q) => p.y - q.y), cx = center(s[0]).x; let y = s[0].y; s.forEach(n => { n.y = y; n.x = g10(cx - sz(n)[0] / 2); y += sz(n)[1] + 60; }); }
+  flow.edges.forEach(e => { if (selN.has(e.from) || selN.has(e.to)) delete e.mid; });
+  render(); touch(K);
+}
+function levels() { const A = analyze(), lvl = {}; A.order.forEach(n => { const ps = A.preds[n.id] || []; lvl[n.id] = ps.length ? Math.max(...ps.map(e => lvl[e.from] == null ? 0 : lvl[e.from])) + 1 : 0; }); return { A, lvl }; }
+function tidy() {
+  snap(); const { A, lvl } = levels(), cols = {};
+  A.order.forEach(n => (cols[lvl[n.id]] = cols[lvl[n.id]] || []).push(n));
+  const keys = Object.keys(cols).map(Number).sort((a, b) => a - b);
+  keys.forEach(l => cols[l].sort((a, b) => a.y - b.y));
+  const firstH = Math.max(...keys.map(l => sz(cols[l][0])[1])), cy0 = 100 + firstH / 2;
+  let x = 80;
+  keys.forEach(l => {
+    const cw = Math.max(...cols[l].map(n => sz(n)[0])); let y = null;
+    cols[l].forEach((n, i) => { const [w, h] = sz(n); n.x = g10(x + (cw - w) / 2); if (i === 0) n.y = g10(cy0 - h / 2); else n.y = g10(y); y = n.y + h + 70; });
+    x += cw + 90;
+  });
+  flow.edges.forEach(e => { delete e.mid; delete e.fs; delete e.ts; });
+  render(); fit(); touch(K);
+}
+function renumber() {
+  snap(); const { A } = levels(), steps = A.order.filter(isStep);
+  steps.forEach((n, i) => { n.code = 'S' + String(i + 1).padStart(2, '0'); });
+  render(); touch(K); toast(steps.length ? 'Steps renumbered S01 to S' + String(steps.length).padStart(2, '0') + ', in the order they will be built' : 'No steps to number yet');
+}
+function fit() {
+  if (!flow || !flow.nodes.length) return;
+  const b = bbox(flow.nodes), r = cv.getBoundingClientRect(), pad = 70;
+  view.k = Math.min(1.25, Math.max(0.15, Math.min((r.width - pad * 2) / (b.x2 - b.x1 || 1), (r.height - pad * 2) / (b.y2 - b.y1 || 1))));
+  view.x = (r.width - (b.x2 - b.x1) * view.k) / 2 - b.x1 * view.k; view.y = (r.height - (b.y2 - b.y1) * view.k) / 2 - b.y1 * view.k + 10;
+  applyView();
+}
+function focusNode(n) { const r = cv.getBoundingClientRect(), c = center(n); view.x = (r.width - 340 * 0) / 2 - c.x * view.k; view.y = r.height / 2 - c.y * view.k; applyView(); }
+function zoomAt(k, sx, sy) { const r = cv.getBoundingClientRect(); if (sx == null) { sx = r.width / 2; sy = r.height / 2; } k = Math.min(2.5, Math.max(0.12, k)); view.x = sx - (sx - view.x) * k / view.k; view.y = sy - (sy - view.y) * k / view.k; view.k = k; applyView(); }
+
+/* ============ inline editing */
+function inlineNode(n) {
+  if (!n) return;
+  const [w, h] = sz(n), p = toScreen({ x: n.x, y: n.y }), ta = document.createElement('textarea');
+  ta.className = 'inl'; ta.value = n.what || ''; ta.placeholder = 'What is the checkpoint?';
+  const W = Math.max(220, Math.min(w * view.k, 380)), Hh = 74;
+  Object.assign(ta.style, { left: (p.x + (w * view.k - W) / 2) + 'px', top: (p.y + (h * view.k - Hh) / 2) + 'px', width: W + 'px', height: Hh + 'px' });
+  stage.appendChild(ta); ta.focus(); ta.select();
+  let done = false;
+  const finish = ok => { if (done) return; done = true; const v = ta.value.trim(); ta.remove(); if (ok && v !== (n.what || '')) { snap(); n.what = v; autoFit(n); touch(K); } render(); cv.focus(); };
+  ta.addEventListener('keydown', ev => { ev.stopPropagation(); if (ev.key === 'Enter' && !ev.shiftKey) { ev.preventDefault(); finish(true); } if (ev.key === 'Escape') finish(false); });
+  ta.addEventListener('blur', () => finish(true));
+}
+function inlineEdge(e) {
+  const m = toScreen(labelPos(geom(e))), inp = document.createElement('input');
+  inp.className = 'inl'; inp.value = e.label || ''; inp.placeholder = 'Yes, No or a label';
+  Object.assign(inp.style, { left: (m.x - 85) + 'px', top: (m.y - 19) + 'px', width: '170px' });
+  stage.appendChild(inp); inp.focus(); inp.select();
+  let done = false;
+  const finish = ok => { if (done) return; done = true; const v = inp.value.trim(); inp.remove(); if (ok && v !== (e.label || '')) { snap(); e.label = v; touch(K); } render(); cv.focus(); };
+  inp.addEventListener('keydown', ev => { ev.stopPropagation(); if (ev.key === 'Enter') finish(true); if (ev.key === 'Escape') finish(false); });
+  inp.addEventListener('blur', () => finish(true));
+}
+
+/* ============ menus */
+function menu(x, y, items) {
+  const c = $('#ctx'); c.innerHTML = '';
+  items.forEach(it => {
+    if (it === '-') { c.appendChild(document.createElement('hr')); return; }
+    if (it.html) { const d = document.createElement('div'); d.innerHTML = it.html; c.appendChild(d); if (it.bind) it.bind(d); return; }
+    const b = document.createElement('button'); b.innerHTML = `<span>${it[0]}</span>${it[2] ? `<span class="k">${it[2]}</span>` : ''}`;
+    if (it[3]) b.className = it[3];
+    b.onclick = () => { hideMenu(); it[1](); }; c.appendChild(b);
+  });
+  c.classList.add('on');
+  const r = c.getBoundingClientRect();
+  c.style.left = Math.max(8, Math.min(x, innerWidth - r.width - 8)) + 'px'; c.style.top = Math.max(8, Math.min(y, innerHeight - r.height - 8)) + 'px';
+}
+function hideMenu() { $('#ctx').classList.remove('on'); }
+document.addEventListener('pointerdown', ev => { if (!ev.target.closest('#ctx')) hideMenu(); }, true);
+cv.addEventListener('contextmenu', ev => {
+  ev.preventDefault(); if (!flow) return;
+  const ng = ev.target.closest('.node'), eg = ev.target.closest('.edge'), p = toWorld(ev);
+  if (ng && !ev.target.classList.contains('pad')) {
+    const n = node(ng.dataset.id); if (!selN.has(n.id)) { selN = new Set([n.id]); selE = null; render(); }
+    const items = [['Edit text', () => inlineNode(n), 'Double-click'], ['Fit box to text', () => { snap(); selN.forEach(id => { const m = node(id); m.fit = true; fitNode(m); }); render(); touch(K); }], ['Duplicate', duplicate, 'Ctrl+D'], ['Copy', copySel, 'Ctrl+C'], '-'];
+    if (isStep(n)) items.push([n.type === 'dec' ? 'Make it an action (Done)' : 'Make it a decision (Yes / No)', () => setType(n, n.type === 'dec' ? 'task' : 'dec')]);
+    if (n.type !== 'end' && n.type !== 'note') items.push(['Add next step to the right', () => quickAdd(n, 'r')], ['Add next step below', () => quickAdd(n, 'b')]);
+    if (selN.size > 1) items.push('-', ['Align tops', () => align('top')], ['Align left edges', () => align('left')], ['Even across', () => align('dh')]);
+    items.push('-', ['Delete', delSel, 'Del', 'red']);
+    menu(ev.clientX, ev.clientY, items);
+  } else if (eg) {
+    const e = edge(eg.dataset.id); selE = e.id; selN = new Set(); render();
+    const L = v => () => { snap(); e.label = v; render(); touch(K); }, S = v => () => { snap(); e.style = v; delete e.mid; render(); touch(K); };
+    menu(ev.clientX, ev.clientY, [['Edit label', () => inlineEdge(e), 'Double-click'], ['Label Yes', L('Yes')], ['Label No', L('No')], ['No label', L('')], '-', ['Elbow line', S('orth')], ['Straight line', S('straight')], ['Curved line', S('curve')], ['Reset route', () => { snap(); delete e.fs; delete e.ts; delete e.mid; render(); touch(K); }], ['Reverse direction', () => { snap(); [e.from, e.to] = [e.to, e.from]; delete e.fs; delete e.ts; delete e.mid; render(); touch(K); }], '-', ['Delete arrow', delSel, 'Del', 'red']]);
+  } else {
+    menu(ev.clientX, ev.clientY, [['Add action step here', () => addNode('task', p.x, p.y)], ['Add decision here', () => addNode('dec', p.x, p.y)], ['Add end here', () => addNode('end', p.x, p.y)], ['Add note here', () => addNode('note', p.x, p.y)], '-', ['Paste here', () => paste(p), 'Ctrl+V', clip ? '' : 'dis'], ['Select all', selectAll, 'Ctrl+A'], ['Fit to screen', fit, 'F']]);
+  }
+});
+function selectAll() { selN = new Set(flow.nodes.map(n => n.id)); selE = null; render(); }
+
+/* ============ pointer */
+function smartSnap(n, nx, ny, others) {
+  const [w, h] = sz(n), guides = [];
+  if (!snapOn) return { x: nx, y: ny, guides };
+  let x = g10(nx), y = g10(ny);
+  const tol = 7 / view.k, cx = nx + w / 2, cy = ny + h / 2; let bx = null, by = null;
+  others.forEach(o => {
+    const c = center(o), [ow, oh] = sz(o);
+    [[cx, c.x, 'c'], [nx, o.x, 'l'], [nx + w, o.x + ow, 'r']].forEach(([v, t, k]) => { if (Math.abs(v - t) < tol && (!bx || Math.abs(v - t) < bx.d)) bx = { d: Math.abs(v - t), x: k === 'c' ? t - w / 2 : k === 'l' ? t : t - w, line: t }; });
+    [[cy, c.y, 'c'], [ny, o.y, 't'], [ny + h, o.y + oh, 'b']].forEach(([v, t, k]) => { if (Math.abs(v - t) < tol && (!by || Math.abs(v - t) < by.d)) by = { d: Math.abs(v - t), y: k === 'c' ? t - h / 2 : k === 't' ? t : t - h, line: t }; });
+  });
+  if (bx) { x = bx.x; guides.push({ x: bx.line }); } if (by) { y = by.y; guides.push({ y: by.line }); }
+  return { x, y, guides };
+}
+function drawGuides(gs) { gT.querySelectorAll('.guide').forEach(x => x.remove()); gs.forEach(g => { if (g.x != null) el('line', { class: 'guide', x1: g.x, y1: -50000, x2: g.x, y2: 50000 }, gT); else el('line', { class: 'guide', x1: -50000, y1: g.y, x2: 50000, y2: g.y }, gT); }); }
+function nodeAt(ev, exceptId) {
+  const p = toWorld(ev);
+  for (let i = flow.nodes.length - 1; i >= 0; i--) { const n = flow.nodes[i]; if (n.id === exceptId) continue; const [w, h] = sz(n); if (p.x >= n.x - 6 && p.x <= n.x + w + 6 && p.y >= n.y - 6 && p.y <= n.y + h + 6) return n; }
+  return null;
+}
+function markTarget(n) { gN.querySelectorAll('.target').forEach(x => x.classList.remove('target')); if (n) { const g = gN.querySelector(`.node[data-id="${n.id}"]`); if (g) g.classList.add('target'); } }
+
+cv.addEventListener('pointerdown', ev => {
+  if (!flow || ev.button === 2) return;
+  cv.focus(); hideMenu(); hideHelp();
+  const p = toWorld(ev);
+  if (ev.button === 1 || spaceDown) { ev.preventDefault(); drag = { kind: 'pan', sx: ev.clientX, sy: ev.clientY, vx: view.x, vy: view.y }; cv.setPointerCapture(ev.pointerId); return; }
+  ev.preventDefault();
+  const t = ev.target, ng = t.closest('.node'), qa = t.closest('.qa'), port = t.closest('.port'), ovf = t.closest('.ovf');
+  if (t.classList.contains('rh')) {
+    const n = node(t.dataset.id); drag = { kind: 'resize', id: n.id, dir: t.dataset.dir, start: p, o: { x: n.x, y: n.y, w: sz(n)[0], h: sz(n)[1] }, before: JSON.stringify(flow), moved: false };
+  } else if (t.classList.contains('eh')) {
+    const e = edge(t.dataset.id), end = t.dataset.end, gm = geom(e); drag = { kind: 'reend', id: e.id, end, fixed: end === 'from' ? gm.p2 : gm.p1 };
+  } else if (t.classList.contains('bh')) {
+    drag = { kind: 'bend', id: t.dataset.id, before: JSON.stringify(flow), moved: false };
+  } else if (ng && ovf) {
+    const n = node(ng.dataset.id); snap(); n.fit = true; fitNode(n); selN = new Set([n.id]); selE = null; render(); touch(K); toast('Box resized to fit its text'); return;
+  } else if (ng && (qa || port)) {
+    const n = node(ng.dataset.id), side = (qa || port).dataset.dir || (qa || port).dataset.port, s = portPt(n, side);
+    drag = { kind: 'link', from: n.id, side, sx: s.x, sy: s.y, quick: !!qa, cx: ev.clientX, cy: ev.clientY, moved: false };
+  } else if (ng && !t.classList.contains('pad')) {
+    const n = node(ng.dataset.id);
+    if (ev.shiftKey || ev.ctrlKey || ev.metaKey) { if (selN.has(n.id)) selN.delete(n.id); else selN.add(n.id); selE = null; render(); return; }
+    if (!selN.has(n.id)) { selN = new Set([n.id]); selE = null; render(); }
+    const orig = {}; selN.forEach(id => { const m = node(id); orig[id] = { x: m.x, y: m.y }; });
+    drag = { kind: 'move', id: n.id, start: p, orig, before: JSON.stringify(flow), moved: false };
+  } else if (t.closest('.edge')) {
+    selE = t.closest('.edge').dataset.id; selN = new Set(); render(); return;
+  } else {
+    drag = { kind: 'band', start: p, add: ev.shiftKey, base: new Set(selN) };
+    if (!ev.shiftKey) { selN = new Set(); selE = null; render(); }
+  }
+  cv.setPointerCapture(ev.pointerId);
+});
+cv.addEventListener('pointermove', ev => {
+  if (!drag) return;
+  const p = toWorld(ev);
+  if (drag.kind === 'pan') { view.x = drag.vx + ev.clientX - drag.sx; view.y = drag.vy + ev.clientY - drag.sy; applyView(); return; }
+  if (drag.kind === 'resize') {
+    const n = node(drag.id), o = drag.o, d = drag.dir, dx = p.x - drag.start.x, dy = p.y - drag.start.y, [mw, mh] = MIN[n.type];
+    let w = o.w, h = o.h;
+    if (d.includes('e')) w = o.w + dx; if (d.includes('w')) w = o.w - dx;
+    if (d.includes('s')) h = o.h + dy; if (d.includes('n')) h = o.h - dy;
+    if (ev.shiftKey && d.length === 2) { const r = o.w / o.h; if (w / h > r) h = w / r; else w = h * r; }
+    if (snapOn) { w = g10(w); h = g10(h); }
+    w = Math.max(mw, w); h = Math.max(mh, h);
+    n.w = w; n.h = h; n.x = d.includes('w') ? o.x + o.w - w : o.x; n.y = d.includes('n') ? o.y + o.h - h : o.y;
+    n.fit = false; drag.moved = true; cv.classList.add('dragging'); renderCanvas(); return;
+  }
+  if (drag.kind === 'move') {
+    const dx = p.x - drag.start.x, dy = p.y - drag.start.y; if (!drag.moved && Math.hypot(dx, dy) * view.k < 3) return;
+    if (!drag.moved) { drag.moved = true; cv.classList.add('dragging'); flow.edges.forEach(e => { if (selN.has(e.from) || selN.has(e.to)) delete e.mid; }); }
+    const lead = node(drag.id), o = drag.orig[drag.id], s = smartSnap(lead, o.x + dx, o.y + dy, flow.nodes.filter(n => !selN.has(n.id)));
+    const ddx = s.x - o.x, ddy = s.y - o.y;
+    selN.forEach(id => { const m = node(id); m.x = drag.orig[id].x + ddx; m.y = drag.orig[id].y + ddy; });
+    renderCanvas(); drawGuides(s.guides); return;
+  }
+  if (drag.kind === 'band') {
+    const a = drag.start, x = Math.min(a.x, p.x), y = Math.min(a.y, p.y), w = Math.abs(p.x - a.x), h = Math.abs(p.y - a.y);
+    gT.querySelectorAll('.band').forEach(b => b.remove()); el('rect', { class: 'band', x, y, width: w, height: h }, gT);
+    const ns = new Set(drag.add ? drag.base : []);
+    flow.nodes.forEach(n => { const [nw, nh] = sz(n); if (n.x < x + w && n.x + nw > x && n.y < y + h && n.y + nh > y) ns.add(n.id); });
+    selN = ns; gN.querySelectorAll('.node').forEach(g => g.classList.toggle('sel', selN.has(g.dataset.id))); return;
+  }
+  if (drag.kind === 'link' || drag.kind === 'reend') {
+    if (drag.kind === 'link' && !drag.moved && Math.hypot(ev.clientX - drag.cx, ev.clientY - drag.cy) < 5) return;
+    drag.moved = true; cv.classList.add('dragging');
+    const f = drag.kind === 'link' ? { x: drag.sx, y: drag.sy } : drag.fixed;
+    gT.querySelectorAll('.ghost').forEach(x => x.remove()); el('path', { class: 'ghost', d: `M${f.x},${f.y} L${p.x},${p.y}`, 'marker-end': 'url(#arws)' }, gT);
+    markTarget(nodeAt(ev, drag.kind === 'link' ? drag.from : null)); return;
+  }
+  if (drag.kind === 'bend') {
+    const e = edge(drag.id), gm = geom(e); if (!gm.bend) return; drag.moved = true;
+    const v = gm.bend.axis === 'x' ? p.x : p.y; e.mid = snapOn ? g10(v) : v; renderCanvas();
+  }
+});
+cv.addEventListener('pointerup', ev => {
+  if (!drag) return;
+  const d = drag; drag = null; cv.classList.remove('dragging'); gT.textContent = ''; markTarget(null);
+  const commit = () => { (undoS[K] = undoS[K] || []).push(d.before); redoS[K] = []; touch(K); };
+  if ((d.kind === 'move' || d.kind === 'resize') && d.moved) { commit(); render(); return; }
+  if (d.kind === 'resize') { renderCanvas(); return; }
+  if (d.kind === 'bend' && d.moved) { commit(); renderTop(); return; }
+  if (d.kind === 'band') { render(); return; }
+  if (d.kind === 'link') {
+    const from = node(d.from);
+    if (!d.moved) { if (d.quick) quickAdd(from, d.side); return; }
+    const tgt = nodeAt(ev, d.from); if (!tgt) { renderCanvas(); return; }
+    if (tgt.type === 'start') { toast('Nothing can point into the Start box'); renderCanvas(); return; }
+    if (flow.edges.some(e => e.from === d.from && e.to === tgt.id)) { toast('These two boxes are already connected'); renderCanvas(); return; }
+    snap();
+    const outs = flow.edges.filter(e => e.from === d.from);
+    let lab = ''; if (from.type === 'dec') lab = !outs.some(e => isYes(e.label)) ? 'Yes' : !outs.some(e => isNo(e.label)) ? 'No' : '';
+    const e = { id: uid('e'), from: d.from, to: tgt.id, label: lab, fs: d.side, ts: nearestSide(tgt, toWorld(ev)) };
+    flow.edges.push(e); selE = e.id; selN = new Set(); render(); touch(K); return;
+  }
+  if (d.kind === 'reend') {
+    if (!d.moved) return;
+    const tgt = nodeAt(ev, null), e = edge(d.id); if (!tgt || !e) { renderCanvas(); return; }
+    if (d.end === 'to' && tgt.type === 'start') { toast('Nothing can point into the Start box'); renderCanvas(); return; }
+    if ((d.end === 'from' ? e.to : e.from) === tgt.id) { toast('An arrow cannot start and end on the same box'); renderCanvas(); return; }
+    snap(); const side = nearestSide(tgt, toWorld(ev));
+    if (d.end === 'from') { e.from = tgt.id; e.fs = side; } else { e.to = tgt.id; e.ts = side; }
+    delete e.mid; render(); touch(K);
+  }
+});
+cv.addEventListener('wheel', ev => {
+  ev.preventDefault(); const r = cv.getBoundingClientRect();
+  if (ev.ctrlKey || ev.metaKey) zoomAt(view.k * Math.exp(-ev.deltaY * 0.0022), ev.clientX - r.left, ev.clientY - r.top);
+  else { view.x -= ev.shiftKey ? ev.deltaY : ev.deltaX; view.y -= ev.shiftKey ? 0 : ev.deltaY; applyView(); }
+}, { passive: false });
+cv.addEventListener('dblclick', ev => {
+  if (!flow) return;
+  const ng = ev.target.closest('.node'), eg = ev.target.closest('.edge');
+  if (ev.target.classList.contains('rh')) { const n = node(ev.target.dataset.id); snap(); n.fit = true; fitNode(n); render(); touch(K); return; }
+  if (ng && !ev.target.classList.contains('pad')) return inlineNode(node(ng.dataset.id));
+  if (eg) return inlineEdge(edge(eg.dataset.id));
+  const p = toWorld(ev); addNode('task', p.x, p.y);
+});
+$$('.item').forEach(it => {
+  it.addEventListener('dragstart', ev => { ev.dataTransfer.setData('text/plain', it.dataset.type); hideHelp(); });
+  it.addEventListener('click', () => { if (!flow) return; const r = cv.getBoundingClientRect(); addNode(it.dataset.type, (r.width / 2 - view.x) / view.k, (r.height / 2 - view.y) / view.k); });
+});
+cv.addEventListener('dragover', ev => ev.preventDefault());
+cv.addEventListener('drop', ev => { ev.preventDefault(); if (!flow) return; const t = ev.dataTransfer.getData('text/plain'); if (DEF[t]) { const p = toWorld(ev); addNode(t, p.x, p.y); } });
+
+document.addEventListener('keydown', ev => {
+  if (/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName) || document.activeElement.isContentEditable) return;
+  if ($('#modal').classList.contains('on')) { if (ev.key === 'Escape' && !$('#modal').dataset.lock) closeModal(); return; }
+  const mod = ev.ctrlKey || ev.metaKey, k = ev.key.toLowerCase();
+  if (ev.key === 'Escape' && drawerOn) { closeGuide(); return; }
+  if (ev.key === ' ') { spaceDown = true; cv.classList.add('panning'); ev.preventDefault(); return; }
+  if (!flow) return;
+  if (mod && k === 'z') { ev.preventDefault(); ev.shiftKey ? doRedo() : doUndo(); return; }
+  if (mod && k === 'y') { ev.preventDefault(); doRedo(); return; }
+  if (mod && k === 'a') { ev.preventDefault(); selectAll(); return; }
+  if (mod && k === 'c') { ev.preventDefault(); copySel(); return; }
+  if (mod && k === 'x') { ev.preventDefault(); copySel(); delSel(); return; }
+  if (mod && k === 'v') { ev.preventDefault(); paste(null); return; }
+  if (mod && k === 'd') { ev.preventDefault(); duplicate(); return; }
+  if (ev.key === 'Delete' || ev.key === 'Backspace') { ev.preventDefault(); delSel(); return; }
+  if (ev.key === 'Escape') { clearSel(); render(); return; }
+  if (ev.key === 'F2' || ev.key === 'Enter') { if (selN.size === 1) { ev.preventDefault(); inlineNode(node([...selN][0])); } else if (selE) { ev.preventDefault(); inlineEdge(edge(selE)); } return; }
+  if (k === 'f' && !mod) { fit(); return; }
+  if ((k === '+' || k === '=') && !mod) { zoomAt(view.k * 1.2); return; }
+  if (k === '-' && !mod) { zoomAt(view.k / 1.2); return; }
+  if (selN.size && ev.key.startsWith('Arrow')) {
+    ev.preventDefault(); snap(); const s = ev.shiftKey ? 40 : 10;
+    selN.forEach(id => { const n = node(id); if (ev.key === 'ArrowLeft') n.x -= s; if (ev.key === 'ArrowRight') n.x += s; if (ev.key === 'ArrowUp') n.y -= s; if (ev.key === 'ArrowDown') n.y += s; });
+    renderCanvas(); touch(K);
+  }
+});
+document.addEventListener('keyup', ev => { if (ev.key === ' ') { spaceDown = false; cv.classList.remove('panning'); } });
+window.addEventListener('resize', () => drawMini());
+
+/* ============ help mode */
+const HELPC = {
+  task: 'Action step|Outcome Done. Click to fill What, Who, How, When on the right. Drag to move. Drag a corner to resize. Hover and click a blue arrow to add the next step, or drag a blue dot onto another box to connect.',
+  dec: 'Decision|A Yes / No checkpoint. Give its two arrows the labels Yes and No. A step right after a decision runs only on that path. Drag a corner if the text needs more room.',
+  start: 'Start, the entry event|It fills the Google Form, so its When is Whenever needed. Click it to set the form fields; the first field is the unique ID.',
+  end: 'End|Where a row closes. Name the reason, like PO fully received or Rejected by HOD. Ends are not built as columns.',
+  note: 'Note|A comment for the team. Notes are never built into the sheet.',
+  edge: 'Arrow|Click to select, then drag its round ends to reconnect or the orange square to move the bend. Double-click to set the label.',
+  elab: 'Arrow label|Double-click to change it. Arrows out of a decision must say Yes or No.',
+  port: 'Connector dot|Drag from here and drop on another box to draw an arrow.',
+  qa: 'Add the next step|Click to add a new action step here, already connected. Drag it instead to connect to a box that exists.',
+  rh: 'Resize handle|Drag to resize the box. Hold Shift to keep its shape. Double-click a handle to fit the box to its text.',
+  ovf: 'Text is cut off|Click this to grow the box until all its text shows.',
+  eh: 'Arrow end|Drag onto another box, or another side of a box, to reconnect.',
+  bh: 'Bend|Drag to move where the arrow turns.',
+  bg: 'Canvas|Drag empty space to select several boxes. Scroll to pan, Ctrl + scroll to zoom, double-click to add a step. Right-click for more.'
+};
+let helpKey = null, helpT = null;
+function helpFor(t) {
+  if (!t || !t.closest) return null;
+  const h = t.closest('[data-help]'); if (h) return h.getAttribute('data-help');
+  if (!t.closest('#cv')) return null;
+  if (t.closest('.qa')) return HELPC.qa;
+  const c = t.classList;
+  if (c.contains('port')) return HELPC.port; if (c.contains('rh')) return HELPC.rh; if (c.contains('eh')) return HELPC.eh; if (c.contains('bh')) return HELPC.bh;
+  if (t.closest('.ovf')) return HELPC.ovf; if (t.closest('.elab')) return HELPC.elab; if (t.closest('.edge')) return HELPC.edge;
+  const ng = t.closest('.node'); if (ng && !c.contains('pad')) { const n = node(ng.dataset.id); return n ? HELPC[n.type] : null; }
+  if (t.id === 'bg') return HELPC.bg;
+  return null;
+}
+function hideHelp() { $('#help').classList.remove('on'); helpKey = null; clearTimeout(helpT); }
+document.addEventListener('pointermove', ev => {
+  if (!helpOn || drag || ev.buttons) { if (helpKey) hideHelp(); return; }
+  const k = helpFor(ev.target), hb = $('#help');
+  if (!k) { if (helpKey) hideHelp(); return; }
+  const place = () => { const r = hb.getBoundingClientRect(); let x = ev.clientX + 16, y = ev.clientY + 20; if (x + r.width > innerWidth - 8) x = ev.clientX - r.width - 12; if (y + r.height > innerHeight - 8) y = ev.clientY - r.height - 14; hb.style.left = Math.max(8, x) + 'px'; hb.style.top = Math.max(8, y) + 'px'; };
+  if (k !== helpKey) {
+    helpKey = k; hb.classList.remove('on'); clearTimeout(helpT);
+    helpT = setTimeout(() => { const [a, b] = k.split('|'); hb.innerHTML = `<span class="k">Help</span><b>${esc(a)}</b>${esc(b || '')}`; place(); hb.classList.add('on'); }, 320);
+  } else if (hb.classList.contains('on')) place();
+});
+document.addEventListener('pointerleave', hideHelp);
+function setHelp(on, quiet) { helpOn = on; lsSet('fms_help', on ? '1' : '0'); $('#helpSw').classList.toggle('on', on); document.body.classList.toggle('helpon', on); if (!on) hideHelp(); if (!quiet) toast(on ? 'Help is on. Hover over anything to see what it does.' : 'Help is off. Switch it on again from the top bar.'); }
+$('#helpSw').onclick = () => setHelp(!helpOn);
+
+/* ============ tabs (like sheets) */
+function renderTabs() {
+  if (!ws) return;
+  const box = $('#tabs'); box.innerHTML = '';
+  ws.tabs.filter(t => !t.hidden).forEach(t => {
+    const d = document.createElement('div'); d.className = 'tab' + (t.id === K ? ' on' : ''); d.draggable = true; d.dataset.id = t.id; d.style.setProperty('--c', t.color);
+    d.setAttribute('data-help', t.name + '|Click to open this FMS. Double-click to rename. Drag to reorder. The arrow or right-click gives rename, colour, duplicate, hide, link a sheet and delete.');
+    d.innerHTML = `<span class="ld${t.sheetUrl ? ' ok' : ''}" title="${t.sheetUrl ? 'Sheet linked' : 'No sheet linked'}"></span><span class="nm"></span><button class="cv" title="Tab options"><svg width="10" height="10" viewBox="0 0 10 10"><path d="M2 3.5 5 6.5 8 3.5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg></button>`;
+    d.querySelector('.nm').textContent = t.name;
+    d.onclick = ev => { if (ev.target.closest('.cv')) return; if (d.querySelector('.nm').isContentEditable) return; if (t.id !== K) show(t.id); };
+    d.ondblclick = ev => { if (!ev.target.closest('.cv')) renameTab(t.id); };
+    d.querySelector('.cv').onclick = ev => { ev.stopPropagation(); const r = d.getBoundingClientRect(); tabMenu(t.id, r.left, r.top - 8, true); };
+    d.oncontextmenu = ev => { ev.preventDefault(); tabMenu(t.id, ev.clientX, ev.clientY); };
+    d.ondragstart = ev => { ev.dataTransfer.setData('application/x-tab', t.id); ev.dataTransfer.effectAllowed = 'move'; hideHelp(); };
+    d.ondragover = ev => { if ([...ev.dataTransfer.types].includes('application/x-tab')) { ev.preventDefault(); d.classList.add('dragover'); } };
+    d.ondragleave = () => d.classList.remove('dragover');
+    d.ondrop = ev => { ev.preventDefault(); d.classList.remove('dragover'); const id = ev.dataTransfer.getData('application/x-tab'); if (!id || id === t.id) return; const a = ws.tabs.findIndex(x => x.id === id), [mv] = ws.tabs.splice(a, 1); const b = ws.tabs.findIndex(x => x.id === t.id); ws.tabs.splice(b, 0, mv); touch('ws'); renderTabs(); };
+    box.appendChild(d);
+  });
+  const hid = ws.tabs.filter(t => t.hidden).length;
+  $('#tabCount').textContent = ws.tabs.length + ' FMS tab' + (ws.tabs.length === 1 ? '' : 's') + (hid ? ', ' + hid + ' hidden' : '');
+  const on = box.querySelector('.tab.on'); if (on) on.scrollIntoView({ block: 'nearest', inline: 'nearest' });
+}
+function tabMenu(id, x, y, above) {
+  const t = tab(id), i = ws.tabs.indexOf(t);
+  const items = [
+    ['Rename', () => renameTab(id)],
+    ['Duplicate', () => dupTab(id)],
+    { html: `<div class="ttl">Colour</div><div class="sws">${COLORS.map(c => `<span data-c="${c}" style="background:${c}" class="${c === t.color ? 'on' : ''}"></span>`).join('')}</div>`, bind: d => d.querySelectorAll('[data-c]').forEach(s => s.onclick = () => { t.color = s.dataset.c; touch('ws'); hideMenu(); render(); }) },
+    '-',
+    [t.sheetUrl ? 'Change linked sheet' : 'Link a Google Sheet', () => { if (id !== K) show(id); openLink(); }],
+    t.sheetUrl ? ['Open linked sheet', () => openUrl(t.sheetUrl)] : null,
+    ['Open build guide', () => { if (id !== K) show(id); openGuide(); }],
+    '-',
+    ['Move left', () => moveTab(id, -1), '', i <= 0 ? 'dis' : ''],
+    ['Move right', () => moveTab(id, 1), '', i >= ws.tabs.length - 1 ? 'dis' : ''],
+    ['Hide', () => hideTab(id)],
+    ['Delete', () => delTab(id), '', 'red']
+  ].filter(Boolean);
+  menu(x, y, items);
+  if (above) { const c = $('#ctx'), r = c.getBoundingClientRect(); c.style.top = Math.max(8, y - r.height) + 'px'; }
+}
+function newFlow(withStart) { const f = { nodes: [], edges: [], form: [{ label: 'Reference Number', type: 'Text' }], build: {}, ts: Date.now() }; if (withStart) { const n = { id: uid('n'), type: 'start', x: 80, y: 120, fit: true, code: 'Entry', what: 'New item received', who: '', how: '', when: { kind: 'none' } }; [n.w, n.h] = DEF.start; fitNode(n); n.x = 80; n.y = 120; f.nodes.push(n); } return f; }
+function addTab(name, rename) {
+  const id = uid('t'), used = ws.tabs.map(t => t.color);
+  const t = { id, name: name || 'FMS ' + (ws.tabs.length + 1), color: COLORS.find(c => !used.includes(c)) || COLORS[ws.tabs.length % COLORS.length], hidden: false, sheetUrl: '' };
+  ws.tabs.push(t); flows[id] = newFlow(true); touch('ws'); touch(id); show(id);
+  if (rename) setTimeout(() => renameTab(id), 40);
+  return t;
+}
+function renameTab(id) {
+  const d = $(`.tab[data-id="${id}"]`); if (!d) return; const nm = d.querySelector('.nm'), t = tab(id), old = t.name;
+  nm.contentEditable = 'true'; nm.focus(); const r = document.createRange(); r.selectNodeContents(nm); const s = getSelection(); s.removeAllRanges(); s.addRange(r);
+  let done = false;
+  const fin = ok => { if (done) return; done = true; nm.contentEditable = 'false'; const v = nm.textContent.trim(); if (ok && v) { t.name = v.slice(0, 60); touch('ws'); } else nm.textContent = old; render(); };
+  nm.onkeydown = ev => { ev.stopPropagation(); if (ev.key === 'Enter') { ev.preventDefault(); fin(true); } if (ev.key === 'Escape') fin(false); };
+  nm.onblur = () => fin(true);
+}
+function dupTab(id) {
+  const t = tab(id), nid = uid('t'), i = ws.tabs.indexOf(t);
+  const c = { ...clone(t), id: nid, name: t.name + ' copy', sheetUrl: '', legacyKey: undefined, bannerOff: false };
+  ws.tabs.splice(i + 1, 0, c); const f = clone(flows[id]); f.build = {}; delete f.sent; f.ts = Date.now(); flows[nid] = f; touch('ws'); touch(nid); show(nid); toast('Duplicated. The copy needs its own sheet.');
+}
+function moveTab(id, d) { const i = ws.tabs.findIndex(t => t.id === id), j = i + d; if (j < 0 || j >= ws.tabs.length) return; const [m] = ws.tabs.splice(i, 1); ws.tabs.splice(j, 0, m); touch('ws'); renderTabs(); }
+function hideTab(id) {
+  if (ws.tabs.filter(t => !t.hidden).length <= 1) { toast('At least one tab has to stay visible'); return; }
+  tab(id).hidden = true; touch('ws'); if (id === K) show(ws.tabs.find(t => !t.hidden).id); else renderTabs(); toast('Tab hidden. Find it again under the list button at the bottom left.');
+}
+function delTab(id) {
+  if (ws.tabs.length <= 1) { toast('This is the only tab. Add another before deleting it.'); return; }
+  const t = tab(id), n = flows[id] ? flows[id].nodes.filter(isStep).length : 0;
+  modal(`<span class="kick" style="color:var(--bad)">Delete tab</span><h2>Delete ${esc(t.name)}?</h2><p class="sub">Its flowchart${n ? ' with ' + n + ' steps' : ''} will be removed from this editor. ${t.sheetUrl ? 'Your Google Sheet is not touched.' : ''} This cannot be undone. To keep it out of the way instead, hide it.</p>
+    <div class="mf"><span class="sp"></span><button class="btn" id="dHide">Hide instead</button><button class="btn" id="dNo">Cancel</button><button class="btn pri" style="background:var(--bad);border-color:var(--bad)" id="dYes">Delete</button></div>`);
+  $('#dNo').onclick = closeModal; $('#dHide').onclick = () => { closeModal(); hideTab(id); };
+  $('#dYes').onclick = () => {
+    closeModal(); const i = ws.tabs.indexOf(t); ws.tabs.splice(i, 1); delete flows[id]; dirty.delete(id); dirty.add('del:' + id); touch('ws');
+    if (id === K) { const nx = ws.tabs.filter(x => !x.hidden)[Math.max(0, i - 1)] || ws.tabs[0]; nx.hidden = false; show(nx.id); } else renderTabs();
+    toast('Tab deleted');
+  };
+}
+$('#tAdd').onclick = () => { if (ws) addTab(null, true); };
+$('#tAll').onclick = ev => {
+  if (!ws) return; const r = ev.currentTarget.getBoundingClientRect();
+  const items = [{ html: '<div class="ttl">All FMS tabs</div>' }].concat(ws.tabs.map(t => [`<span style="display:inline-block;width:8px;height:8px;border-radius:50%;background:${t.color};margin-right:2px"></span> ${esc(t.name)}`, () => { if (t.hidden) { t.hidden = false; touch('ws'); } show(t.id); }, t.hidden ? 'hidden' : (t.id === K ? 'open' : '')]));
+  items.push('-', ['+ Add an FMS tab', () => addTab(null, true)], ['Bring in a flow file', () => $('#fileIn').click()]);
+  menu(r.left, r.top, items); const c = $('#ctx'), cr = c.getBoundingClientRect(); c.style.top = Math.max(8, r.top - cr.height - 6) + 'px';
+};
+function show(id) {
+  if (!flows[id]) flows[id] = newFlow(true);
+  K = id; ws.active = id; flow = flows[id]; clearSel(); hideMenu();
+  if (drawerOn) closeGuide(true);
+  render();
+  if (views[id]) { view = { ...views[id] }; applyView(); } else startView();
+  lsSoon();
+}
+function startView() { if (!flow.nodes.length) { view = { x: 130, y: 100, k: .85 }; applyView(); return; } if (!flow.nodes.some(isStep)) { const r = cv.getBoundingClientRect(), c = center(flow.nodes[0]); view = { k: 1, x: r.width * .32 - c.x, y: r.height * .38 - c.y }; applyView(); return; } fit(); if (view.k >= .62) return; const b = bbox(flow.nodes); view.k = .62; view.x = 120 - b.x1 * view.k; view.y = 90 - b.y1 * view.k; applyView(); }
+
+/* ============ modal */
+function modal(html, wide) { $('#mcard').className = 'card' + (wide ? ' wide' : ''); $('#mcard').innerHTML = html; $('#modal').classList.add('on'); hideHelp(); }
+function closeModal() { $('#modal').classList.remove('on'); }
+$('#modal').addEventListener('pointerdown', ev => { if (ev.target.id === 'modal' && !$('#modal').dataset.lock) closeModal(); });
+
+/* ============ link a sheet */
+function openLink() {
+  const t = tab(), sug = `${ws.name || 'My company'} - ${t.name} FMS`;
+  modal(`<span class="kick">Link a Google Sheet</span><h2>${esc(t.name)}</h2>
+    <p class="sub">Each FMS tab runs on its own copy of the BCI FMS sheet in your Google Drive (${esc(me ? me.email : 'your account')}). The BMP Formulas inside stay exactly as they are: the build guide tells you which menu to click and what to type.</p>
+    <ol class="steps">
+      <li><b>Make your copy of the BCI FMS template</b><p>Google opens a <b>Copy document</b> box. Name it <code>${esc(sug)}</code> and click <b>Make a copy</b>. Check the account at the top right is ${esc(me ? me.email : 'your work account')}.</p><a class="btn pri" href="${esc(templateCopyUrl())}" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="8" y="8" width="13" height="13" rx="2"/><path d="M16 8V5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h3"/></svg>Make a copy of the BCI template</a></li>
+      <li><b>Pick your copy here</b><p>Choose the sheet you just made, or an FMS sheet you made before. The editor only gets access to the sheet you pick.</p><button class="btn pri" id="lPick"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg>Pick my copy from Google Drive</button><p class="err" id="lPErr"></p></li>
+      <li><b>Open it once</b><p>Reload your copy so the <b>BMP Formulas</b> menu appears next to Help. The first time you use it, Google asks you to authorise the script: pick your account, then Advanced, then Allow.</p></li>
+    </ol>
+    <details class="more"><summary>Or paste the link of the sheet instead</summary><input id="lUrl" placeholder="https://docs.google.com/spreadsheets/d/..." value="${esc(t.sheetUrl)}"><p class="err" id="lErr"></p><button class="btn sm" id="lYes">Link this sheet</button></details>
+    <div class="mf">${t.sheetUrl ? '<button class="btn danger" id="lUn">Unlink</button>' : ''}<span class="sp"></span><button class="btn" id="lNo">Close</button></div>`, true);
+  $('#lNo').onclick = closeModal;
+  if ($('#lUn')) $('#lUn').onclick = () => { t.sheetUrl = ''; t.sheetName = ''; touch('ws'); closeModal(); render(); toast('Sheet unlinked. The sheet itself is untouched.'); };
+  const done = msg => { closeModal(); render(); openGuide(); toast(msg); };
+  $('#lYes').onclick = () => {
+    const id = sheetId($('#lUrl').value.trim());
+    if (!id) { $('#lErr').textContent = 'That does not look like a Google Sheets link. It should start with https://docs.google.com/spreadsheets/d/'; return; }
+    const err = linkTab(t, id); if (err) { $('#lErr').textContent = err; return; }
+    done('Sheet linked. Follow the build guide, menu by menu.');
+  };
+  $('#lPick').onclick = async () => {
+    const b = $('#lPick'); $('#lPErr').textContent = ''; b.disabled = true;
+    try {
+      const f = await pickSheet();
+      if (f) { const err = linkTab(t, f.id, f.name); if (err) $('#lPErr').textContent = err; else return done('Linked "' + f.name + '". Follow the build guide, menu by menu.'); }
+    } catch (e) { $('#lPErr').textContent = e && e.code === 'auth' ? 'Your Google session ended. Use Continue at the top, then try again.' : 'The Google file picker could not open: ' + ((e && e.message) || 'unknown error') + '. You can paste the link instead.'; }
+    b.disabled = false;
+  };
+}
+function linkTab(t, id, name) {
+  const other = ws.tabs.find(x => x.id !== t.id && sheetId(x.sheetUrl) === id);
+  if (other) return 'This sheet is already linked to ' + other.name + '. Each FMS tab needs its own copy.';
+  if (id === TPL_ID || id === sheetId(ws.template)) return 'This is the BCI template itself. Make a copy first, then pick the copy.';
+  t.sheetUrl = `https://docs.google.com/spreadsheets/d/${id}/edit`; t.sheetName = name || ''; flows[t.id].build.link = 'x';
+  touch('ws'); touch(t.id); return null;
+}
+$('#sheetPill').onclick = () => { const t = tab(); if (!t) return; if (!t.sheetUrl) return openLink(); const r = $('#sheetPill').getBoundingClientRect(); menu(r.left, r.bottom + 6, [['Open the sheet', () => openUrl(t.sheetUrl)], ['Open the build guide', openGuide], ['Change the link', openLink]]); };
+
+/* ============ build guide (BMP Formulas walkthrough) */
+function hashRows(rows) { let s = JSON.stringify(rows), h = 0; for (let i = 0; i < s.length; i++) h = (h * 31 + s.charCodeAt(i)) | 0; return String(h); }
+function guide() {
+  const t = tab(), A = analyze(), C = [], steps = A.order.filter(isStep), start = A.start;
+  const daysTxt = (ws.days || []).slice().sort((a, b) => ((a + 6) % 7) - ((b + 6) % 7)).map(d => DAYN[d]).join(', ') || 'Pick the days';
+  C.push({ key: 'link', phase: 'Get the sheet', title: t.sheetUrl ? 'Your FMS sheet' : 'Get your copy of the BCI FMS sheet', menu: 'Link a sheet: make a copy, then pick it', auto: true, state: t.sheetUrl ? 'done' : 'todo', rows: t.sheetUrl ? [['Linked sheet', t.sheetName || 'Your copy'], ['Google account', me ? me.email : 'Your account']] : [['Template', ws.template || TEMPLATE], ['Name your copy', `${ws.name || 'My company'} - ${t.name} FMS`]], notes: ['Open the sheet and reload it once so the BMP Formulas menu shows next to Help.', 'The first time you use the menu, Google asks you to authorise the script: pick your work account, then Advanced, then Allow.', 'Leave the BMP formulas alone. Every column is built by the menu.'], linkBtn: 1 });
+  C.push({ key: 'setup', phase: 'Build', title: 'Office hours and working days', menu: 'BMP Formulas > Setup (First Time)', rows: [['Opening Time (HH:MM)', ws.open || '10:00'], ['Closing Time (HH:MM)', ws.close || '18:00'], ['Working Days (click so they turn blue)', daysTxt]], notes: ['Click the blue Save button. Row 1 of the FMS tab gets hidden: that is normal.', 'Type times in 24-hour form, like 18:00, not 6 PM.'] });
+  const fr = [['Process name', t.name]];
+  flow.form.forEach((f, i) => fr.push([i ? `Form field, row ${i + 1}` : 'Form field, row 1 (unique ID)', (f.label || (i ? '(name this field)' : '(name the unique ID)')) + '  |  ' + (i ? f.type || 'Text' : 'Text')]));
+  fr.push(['Step name', start ? (start.what || 'New item received') : '(add a Start box)'], ['Who (one person/role)', start && start.who ? start.who : '(missing: add WHO on the Start box)'], ['How', start && start.how ? start.how : '-']);
+  C.push({ key: 'first', title: 'Entry event and the Google Form', menu: 'BMP Formulas > Add First Step (creates Form)', rows: fr, notes: ['Edit the three sample rows to match. Click x to remove a row, + Add field to add one.', 'Row 1 must be the unique ID and must be Text. It lands in column B.', 'There is no When here: the entry is Whenever Needed.', 'Click Create Form & Entry Event.'] });
+  steps.forEach((n, i) => {
+    const rows = [['Step name', n.what || '(name this step)'], ['Who (one person/role)', n.who || '(missing: add WHO)'], ['How', n.how || '-'], ['Step type', n.type === 'dec' ? 'Decision step (Yes/No)' : 'Normal step (Done)']], notes = [];
+    const extra = (n.extra || '').split(',').map(s => s.trim()).filter(Boolean), w = n.when || { kind: 'tat', hours: 8 };
+    const prev = i ? steps[i - 1] : start, ps = (A.preds[n.id] || []).map(e => ({ e, n: node(e.from) }));
+    if (w.kind === 'before' && !String(w.lead || '').trim() && !extra.some(c => /lead/i.test(c))) extra.push('Lead Time');
+    if (extra.length) rows.push(['Advanced', 'Tick "Add additional information columns", then + Add column: ' + extra.join(', ')]);
+    if (w.kind === 'tat') {
+      let trig = 'Auto (previous step\'s Actual)';
+      if (w.from && node(w.from)) { const f = node(w.from); trig = f.type === 'start' ? 'The entry Timestamp' : (f.what || f.code) + ' - Actual'; }
+      else if (ps.length === 1 && prev && ps[0].n.id !== prev.id && ps[0].n.type !== 'dec') { const f = ps[0].n; trig = f.type === 'start' ? 'The entry Timestamp' : (f.what || f.code) + ' - Actual'; notes.push('Its arrow comes from ' + label(f) + ', not from the step built just before it, so change Trigger from.'); }
+      rows.push(['Timing method', 'TAT (working hours)'], ['TAT (hours)', String(w.hours === '' || w.hours == null ? '(set hours)' : w.hours)], ['Trigger from', trig]);
+    } else if (w.kind === 'before') {
+      const lead = String(w.lead || '').trim() || 'Lead Time';
+      rows.push(['Timing method', 'Days Before Future Date'], ['Start Date column', w.field || '(pick the date column)'], ['Lead Time column', lead], ['Days Before delivery', String(+w.days || 0)]);
+      if (!String(w.lead || '').trim()) notes.push('The wizard needs a Lead Time column. It is added in Advanced above; fill it with 0 on each row if there is no lead time.');
+    } else if (w.kind === 'clock') {
+      const a = +w.after || 0, ref = w.ref || (prev ? (prev.type === 'start' ? 'Timestamp' : (prev.what || prev.code) + ' - Actual') : 'Timestamp');
+      rows.push(['Timing method', 'Specific Clock Time'], ['Reference Date column', ref], ['Time of Day (HH:MM)', w.time || '18:00'], ['Days After', a === 0 ? 'Same day' : a === 1 ? 'Next working day' : a === 2 ? 'Day after next' : 'Custom: ' + a]);
+    }
+    if (ps.length === 1 && ps[0].n.type === 'dec' && (isYes(ps[0].e.label) || isNo(ps[0].e.label))) rows.push(['Conditional', 'Tick "Only run on a Yes / No path of an earlier decision"'], ['Decision step', ps[0].n.what || ps[0].n.code], ['Run only when', isYes(ps[0].e.label) ? 'Yes' : 'No']);
+    else if (ps.length > 1) notes.push('Arrows from ' + ps.map(p => label(p.n)).join(' and ') + ' meet here. BMP counts this step from one Actual; leave Trigger from on the path most rows take.');
+    const outs = flow.edges.filter(e => e.from === n.id);
+    if (outs.some(e => A.back.has(e.id))) notes.push('The loop back on the chart is not built as a column. When it happens, close this row and raise a fresh entry.');
+    if (n.auto) notes.push('Closes on its own when: ' + n.auto + ' (for your ERP link, not part of the BMP dialog).');
+    notes.push('Click the blue Add Step button. Four columns appear at the right: Planned, Actual, Status, Time Delay.');
+    C.push({ key: n.id, title: (n.code ? n.code + '  ' : '') + (n.what || 'Step'), menu: 'BMP Formulas > Add Step', rows, notes, nid: n.id });
+  });
+  const hol = String(ws.holidays || '').split(/\n|,/).map(s => s.trim()).filter(Boolean);
+  C.push({ key: 'holidays', phase: 'Finish', title: 'Holidays', menu: 'Holidays tab, column A', rows: hol.length ? hol.map((h, i) => [i ? '' : 'Type one date per row from A1', h]) : [['Holidays', 'None set yet. Add them in Settings, then type them here']], notes: ['Dates as DD/MM/YYYY, no header. The planned times skip these days.'] });
+  C.push({ key: 'test', title: 'Test with one dummy entry', menu: 'Tools > Manage form > Edit form > Send', rows: [['Copy the form link', 'Send > link icon > Copy'], ['Submit one test entry', 'Use a dummy ' + (flow.form[0] && flow.form[0].label ? flow.form[0].label : 'unique ID')], ['Check the FMS tab', 'A new row appears with Planned times filled']], notes: ['If nothing appears, wait 10 seconds and press Ctrl + R.', 'Delete the test row before going live.'] });
+  C.push({ key: 'go', title: 'Go live', menu: 'Share the form link', rows: [['Form link goes to', start && start.who ? start.who : 'Whoever starts a new item'], ['Doers mark', 'Status: Done, or Yes / No on decisions'], ['Process Coordinator', 'Checks the sheet daily and follows up on yellow cells']], notes: ['Yellow = overdue and not done. Red = done but late. Blank Time Delay = on time.', 'Start with new items from today. Do not back-fill old ones.'] });
+  C.forEach(c => { c.hash = hashRows(c.rows); if (!c.auto) { const b = flow.build[c.key]; c.state = !b ? 'todo' : b === c.hash ? 'done' : 'chg'; } });
+  return C;
+}
+function openGuide() {
+  if (!flow) return; drawerOn = true; renderGuide(); $('#drawer').classList.add('on'); hideHelp();
+}
+function closeGuide(quick) { drawerOn = false; $('#drawer').classList.remove('on'); if (!quick) renderIns(); }
+function renderGuide() {
+  const t = tab(), G = guide(), W = checks(), tot = G.filter(c => !c.auto).length, done = G.filter(c => !c.auto && c.state === 'done').length;
+  let h = `<div class="dh"><div style="display:flex;align-items:center;gap:8px"><span class="kick">Build guide</span><span class="sp"></span><button class="btn sm ghost" id="gCopy">Copy as text</button>${t.sheetUrl ? `<a class="btn sm" href="${esc(t.sheetUrl)}" target="_blank" rel="noopener">Open my sheet</a>` : ''}<button class="iconbtn" id="gX" title="Close"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>
+    <h2>${esc(t.name)}: click by click</h2><p class="sub" style="margin:0">Do these in order in your copy of the BCI sheet. Tick each one when it is done. If you change a box later, its card turns amber so you know the sheet needs the same change.</p>
+    <div class="bar"><i style="width:${tot ? Math.round(done / tot * 100) : 0}%"></i></div><div class="hint">${done} of ${tot} done</div></div><div class="db">`;
+  if (W.length) h += `<div class="issue" id="gW" style="margin-top:14px"><i>!</i><span>${W.length} thing${W.length > 1 ? 's' : ''} to fix on the chart first: ${esc(W[0].m)}${W.length > 1 ? ' (see the panel on the right for all)' : ''}</span></div>`;
+  let num = 0;
+  G.forEach(c => {
+    if (c.phase) h += `<div class="phase">${esc(c.phase)}</div>`;
+    num++;
+    h += `<div class="gc ${c.state === 'done' ? 'done' : c.state === 'chg' ? 'chg' : ''}" data-key="${esc(c.key)}"><div class="gh"><button class="ck" ${c.auto ? 'disabled title="Done when the sheet is linked"' : 'title="Mark done"'}>${c.state === 'done' ? '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12 5 5 9-10"/></svg>' : `<span style="color:var(--faint);font-size:11px;font-weight:800">${num}</span>`}</button>
+      <div class="gt"><b>${esc(c.title)}</b><small>${c.nid ? 'Step ' + (num - 2) + ' after the entry' : ''}</small></div><span class="mp">${esc(c.menu)}</span></div>`;
+    if (c.state === 'chg') h += `<div class="chgnote">Changed since you built it. Update these columns in the sheet by hand, then tick again.</div>`;
+    h += `<table>${c.rows.map(r => `<tr><td>${esc(r[0])}</td><td class="v${/^\(|missing/.test(r[1]) ? ' miss' : ''}" title="Click to copy">${esc(r[1])}</td></tr>`).join('')}</table>`;
+    if (c.linkBtn && !t.sheetUrl) h += `<div class="gn"><button class="btn sm pri" id="gLink">${mcp ? 'Create or link the sheet' : 'Link my copy'}</button></div>`;
+    if (c.notes && c.notes.length) h += `<div class="gn">${c.notes.map(x => `<div>${esc(x)}</div>`).join('')}</div>`;
+    h += `</div>`;
+  });
+  h += `<p class="hint" style="margin-top:18px">A typo in a step? Delete its four new columns in the sheet by hand and run Add Step again. Keep the order: a decision always goes in before the steps that depend on its Yes or No.</p></div>`;
+  $('#drawer').innerHTML = h;
+  $('#gX').onclick = () => closeGuide();
+  if ($('#gLink')) $('#gLink').onclick = openLink;
+  $('#gCopy').onclick = () => { const txt = G.map((c, i) => `${i + 1}. ${c.title}\n   ${c.menu}\n` + c.rows.map(r => `   ${r[0]}: ${r[1]}`).join('\n') + (c.notes.length ? '\n' + c.notes.map(x => '   - ' + x).join('\n') : '')).join('\n\n'); copyText(txt, 'Build guide copied'); };
+  $$('#drawer .gc').forEach(card => {
+    const c = G.find(x => x.key === card.dataset.key);
+    card.querySelector('.ck').onclick = () => { if (c.auto) return; if (c.state === 'done') delete flow.build[c.key]; else flow.build[c.key] = c.hash; touch(K); renderGuide(); };
+    card.querySelectorAll('td.v').forEach(td => td.onclick = () => copyText(td.textContent, 'Copied: ' + td.textContent.slice(0, 40)));
+    if (c.nid) card.querySelector('.gt').style.cursor = 'pointer', card.querySelector('.gt').onclick = () => { selN = new Set([c.nid]); selE = null; render(); focusNode(node(c.nid)); };
+  });
+}
+function openUrl(u) { const a = document.createElement('a'); a.href = u; a.target = '_blank'; a.rel = 'noopener'; document.body.appendChild(a); a.click(); a.remove(); }
+function copyText(t, msg) { try { navigator.clipboard.writeText(t).then(() => toast(msg || 'Copied'), () => toast('Copy was blocked by the browser')); } catch (e) { toast('Copy was blocked by the browser'); } }
+$('#bGuide').onclick = () => drawerOn ? closeGuide() : openGuide();
+
+/* ============ Google sign-in and Drive: each person's own Google account */
+const CFG = window.FMS_CONFIG || {};
+const TPL_ID = CFG.templateId || '13vaSrhHoXwXX93AUXTIxsMwxgfssyZTnp1C4O1I5aHE';
+const SCOPES = 'openid email profile https://www.googleapis.com/auth/drive.file https://www.googleapis.com/auth/drive.appdata';
+const WS_FILE = 'fms-workspace.json';
+const mcp = null;
+let tokenClient = null, token = null, tokenExp = 0, wsFileId = null;
+const configured = () => !!(CFG.clientId && !/PASTE/i.test(CFG.clientId));
+function waitFor(test, ms) { return new Promise((res, rej) => { const t0 = Date.now(); (function poll() { try { if (test()) return res(); } catch (e) { } if (Date.now() - t0 > ms) return rej(new Error('Google did not load')); setTimeout(poll, 80); })(); }); }
+async function initAuth() {
+  await waitFor(() => window.google && google.accounts && google.accounts.oauth2, 15000);
+  tokenClient = google.accounts.oauth2.initTokenClient({ client_id: CFG.clientId, scope: SCOPES, callback: () => { } });
+}
+function getToken() {
+  return new Promise((res, rej) => {
+    tokenClient.callback = r => {
+      if (r.error) return rej({ code: 'denied', message: r.error_description || r.error });
+      if (google.accounts.oauth2.hasGrantedAllScopes && !google.accounts.oauth2.hasGrantedAllScopes(r, 'https://www.googleapis.com/auth/drive.file', 'https://www.googleapis.com/auth/drive.appdata')) return rej({ code: 'scopes', message: 'Please tick both Google Drive boxes on the Google screen. The editor needs them to save your flows and open the sheets you pick.' });
+      token = r.access_token; tokenExp = Date.now() + ((+r.expires_in || 3600) - 120) * 1000; hideReauth(); res(token);
+    };
+    tokenClient.error_callback = e => rej({ code: e && e.type === 'popup_closed' ? 'closed' : 'popup', message: e && e.type === 'popup_closed' ? 'The Google window was closed before sign-in finished.' : 'The browser blocked the Google sign-in window. Allow pop-ups for this site and try again.' });
+    const hint = (me && me.email) || lsGet('fms_hint') || undefined;
+    tokenClient.requestAccessToken({ prompt: '', hint });
+  });
+}
+async function api(path, opts, raw) {
+  opts = opts || {};
+  if (!token || Date.now() > tokenExp) { token = null; needReauth(); throw { code: 'auth' }; }
+  const r = await fetch(path.startsWith('http') ? path : 'https://www.googleapis.com' + path, { ...opts, headers: { Authorization: 'Bearer ' + token, ...(opts.headers || {}) } });
+  if (r.status === 401) { token = null; needReauth(); throw { code: 'auth' }; }
+  if (!r.ok) { let m = ''; try { m = (await r.json()).error.message; } catch (e) { } throw { code: 'http', status: r.status, message: m || ('HTTP ' + r.status) }; }
+  if (raw) return r;
+  return r.status === 204 ? null : r.json();
+}
+async function driveLoad() {
+  const q = await api('/drive/v3/files?spaces=appDataFolder&pageSize=10&fields=files(id,modifiedTime)&q=' + encodeURIComponent(`name='${WS_FILE}' and trashed=false`));
+  const f = (q.files || [])[0]; if (!f) { wsFileId = null; return null; }
+  wsFileId = f.id; const r = await api('/drive/v3/files/' + f.id + '?alt=media', {}, true);
+  try { return await r.json(); } catch (e) { return null; }
+}
+async function driveSave(obj) {
+  const body = JSON.stringify(obj);
+  if (wsFileId) { await api('/upload/drive/v3/files/' + wsFileId + '?uploadType=media', { method: 'PATCH', headers: { 'Content-Type': 'application/json' }, body }); return; }
+  const bd = 'fms' + Date.now().toString(36), meta = { name: WS_FILE, parents: ['appDataFolder'], mimeType: 'application/json' };
+  const mp = `--${bd}\r\nContent-Type: application/json; charset=UTF-8\r\n\r\n${JSON.stringify(meta)}\r\n--${bd}\r\nContent-Type: application/json\r\n\r\n${body}\r\n--${bd}--`;
+  const r = await api('/upload/drive/v3/files?uploadType=multipart&fields=id', { method: 'POST', headers: { 'Content-Type': 'multipart/related; boundary=' + bd }, body: mp });
+  wsFileId = r.id;
+}
+async function pickSheet() {
+  if (!token || Date.now() > tokenExp) { needReauth(); throw { code: 'auth' }; }
+  await waitFor(() => window.gapi && gapi.load, 15000);
+  if (!(window.google && google.picker)) await new Promise((res, rej) => gapi.load('picker', { callback: res, onerror: () => rej(new Error('picker did not load')) }));
+  return new Promise(res => {
+    const view = new google.picker.DocsView(google.picker.ViewId.SPREADSHEETS).setMode(google.picker.DocsViewMode.LIST).setIncludeFolders(true);
+    const b = new google.picker.PickerBuilder().addView(view).setOAuthToken(token).setTitle('Pick your FMS sheet').setCallback(d => {
+      if (d.action === google.picker.Action.PICKED) { const doc = d.docs[0]; res({ id: doc.id, name: doc.name, url: doc.url }); }
+      else if (d.action === google.picker.Action.CANCEL) res(null);
+    });
+    if (CFG.apiKey && !/PASTE/i.test(CFG.apiKey)) b.setDeveloperKey(CFG.apiKey);
+    if (CFG.appId && !/PASTE/i.test(String(CFG.appId))) b.setAppId(String(CFG.appId));
+    b.build().setVisible(true);
+  });
+}
+function needReauth() {
+  const r = $('#reauth'); if (!r || !me) return;
+  r.hidden = false;
+  r.querySelector('button').onclick = async () => { try { await getToken(); hideReauth(); if (dirty.size) flush(); toast('Welcome back. Your changes are being saved.'); } catch (e) { toast(e.message || 'Sign-in did not finish'); } };
+}
+function hideReauth() { const r = $('#reauth'); if (r) r.hidden = true; }
+function showSignin(mode, msg) {
+  const s = $('#signin'); s.hidden = false; $('#loading').classList.add('off');
+  const hint = lsGet('fms_hint');
+  $('#siBody').innerHTML = mode === 'setup'
+    ? `<div class="issue" style="cursor:default"><i>!</i><span>This copy of the editor is not connected to Google yet. Put the Google client ID in <b>config.js</b>, as the README explains.</span></div>`
+    : mode === 'blocked' ? `<div class="issue" style="cursor:default"><i>!</i><span>Google sign-in could not load. Check your internet connection, or allow accounts.google.com if a blocker is on, then reload.</span></div>`
+    : `<button class="gbtn" id="siGo"><svg width="18" height="18" viewBox="0 0 48 48"><path fill="#EA4335" d="M24 9.5c3.5 0 6.6 1.2 9.1 3.6l6.8-6.8C35.8 2.4 30.3 0 24 0 14.6 0 6.6 5.4 2.7 13.3l7.9 6.1C12.5 13.6 17.8 9.5 24 9.5z"/><path fill="#4285F4" d="M46.1 24.5c0-1.6-.1-3.1-.4-4.5H24v9h12.4c-.5 2.9-2.2 5.3-4.6 6.9l7.4 5.7c4.3-4 6.9-9.9 6.9-17.1z"/><path fill="#FBBC05" d="M10.6 28.6c-.5-1.4-.8-3-.8-4.6s.3-3.2.8-4.6l-7.9-6.1C1 16.6 0 20.2 0 24s1 7.4 2.7 10.7l7.9-6.1z"/><path fill="#34A853" d="M24 48c6.5 0 11.9-2.1 15.9-5.8l-7.4-5.7c-2.1 1.4-4.8 2.3-8.5 2.3-6.2 0-11.5-4.1-13.4-9.9l-7.9 6.1C6.6 42.6 14.6 48 24 48z"/></svg>${hint ? 'Continue as ' + esc(hint) : 'Sign in with Google'}</button>
+       ${hint ? '<button class="btn ghost sm" id="siOther" style="margin-top:8px">Use another account</button>' : ''}<p class="err" id="siErr">${esc(msg || '')}</p>`;
+  const go = $('#siGo'); if (go) go.onclick = () => signIn();
+  const ot = $('#siOther'); if (ot) ot.onclick = () => { lsSet('fms_hint', ''); me = null; showSignin(); };
+}
+async function signIn() {
+  const b = $('#siGo'); b.disabled = true; $('#siErr').textContent = '';
+  try {
+    await getToken();
+    const u = await api('https://www.googleapis.com/oauth2/v3/userinfo');
+    me = { email: u.email, name: u.name || u.email, picture: u.picture || '' };
+    lsSet('fms_hint', me.email);
+    $('#signin').hidden = true; $('#loading').classList.remove('off');
+    await openWorkspace();
+  } catch (e) { b.disabled = false; $('#siErr').textContent = (e && e.message) || 'Sign-in did not finish. Try again.'; }
+}
+function signOut(switchAcc) {
+  flush();
+  try { if (token && google.accounts.oauth2.revoke && switchAcc) google.accounts.oauth2.revoke(token, () => { }); } catch (e) { }
+  token = null; me = null; ws = null; flows = {}; flow = null; K = null; wsFileId = null; undoS = {}; redoS = {}; views = {};
+  if (switchAcc) lsSet('fms_hint', '');
+  closeGuide(true); renderAcct(); $('#tabs').innerHTML = ''; gN.textContent = ''; gE.textContent = ''; $('#ins').innerHTML = '';
+  showSignin();
+}
+function renderAcct() {
+  const a = $('#acct'); if (!a) return;
+  if (!me) { a.hidden = true; return; }
+  a.hidden = false;
+  a.innerHTML = me.picture ? `<img src="${esc(me.picture)}" alt="" referrerpolicy="no-referrer">` : `<span>${esc((me.name || me.email)[0].toUpperCase())}</span>`;
+  a.title = me.email;
+}
+$('#acct').onclick = ev => {
+  if (!me) return; const r = ev.currentTarget.getBoundingClientRect();
+  menu(r.right - 260, r.bottom + 6, [{ html: `<div class="ttl">Signed in</div><div style="padding:2px 10px 8px;font-weight:600">${esc(me.name)}<div class="hint">${esc(me.email)}</div></div>` }, '-', ['Switch Google account', () => signOut(true)], ['Sign out', () => signOut(false)]]);
+};
+
+/* ============ settings */
+function daysHtml(sel) { return `<div class="days" id="sDays">${[1, 2, 3, 4, 5, 6, 0].map(d => `<button data-d="${d}" class="${sel.includes(d) ? 'on' : ''}">${DAYN[d]}</button>`).join('')}</div>`; }
+function bindDays(arr) { $$('#sDays button').forEach(b => b.onclick = () => { const d = +b.dataset.d, i = arr.indexOf(d); if (i >= 0) arr.splice(i, 1); else arr.push(d); b.classList.toggle('on'); }); }
+function openSettings() {
+  const days = (ws.days || []).slice();
+  modal(`<span class="kick">Settings</span><h2>Workspace</h2><p class="sub">These feed the Setup (First Time) step of every FMS tab.</p>
+    ${F('Workspace name (your company or department)', `<input id="sName" value="${esc(ws.name)}">`)}
+    <div class="row2"><div>${F('Opening time', `<input type="time" id="sOpen" value="${esc(ws.open || '10:00')}">`)}</div><div>${F('Closing time', `<input type="time" id="sClose" value="${esc(ws.close || '18:00')}">`)}</div></div>
+    ${F('Working days', daysHtml(days))}
+    ${F('Holidays (DD/MM/YYYY, one per line)', `<textarea id="sHol" rows="4" placeholder="26/01/2027">${esc(ws.holidays)}</textarea>`)}
+    ${F('BCI FMS template link', `<input id="sTpl" value="${esc(ws.template || TEMPLATE)}">`)}
+    <p class="hint">Signed in as <b>${esc(me.email)}</b>. Your flows are saved in a private editor folder in this account's Google Drive, and your FMS sheets live in the same Drive. Other BCI members get their own private workspace. To share a flow, use Export > Save this flow as a file.</p>
+    <div class="mf"><span class="sp"></span><button class="btn" id="sNo">Cancel</button><button class="btn pri" id="sYes">Save</button></div>`);
+  bindDays(days);
+  $('#sNo').onclick = closeModal;
+  $('#sYes').onclick = () => {
+    ws.name = $('#sName').value.trim() || ws.name; ws.open = $('#sOpen').value || '10:00'; ws.close = $('#sClose').value || '18:00'; ws.days = days; ws.holidays = $('#sHol').value; ws.template = $('#sTpl').value.trim() || TEMPLATE;
+    touch('ws'); closeModal(); render(); if (drawerOn) renderGuide(); toast('Settings saved');
+  };
+}
+$('#bSettings').onclick = () => ws && openSettings();
+$('#brand').onclick = () => ws && openSettings();
+
+/* ============ onboarding */
+let ob = null;
+function openOnboarding() {
+  ob = { step: 0, drive: { account: '', folderUrl: '' }, name: '', open: '10:00', close: '18:00', days: [1, 2, 3, 4, 5, 6], preset: 'purchase', tabs: PRESETS.purchase.tabs.slice() };
+  $('#modal').dataset.lock = '1'; renderOb();
+}
+function renderOb() {
+  const di = mcp ? ({ 0: 0, 9: 1, 1: 2, 2: 3 })[ob.step] : ob.step, dots = `<div class="dots">${(mcp ? [0, 1, 2, 3] : [0, 1, 2]).map(i => `<i class="${i <= di ? 'on' : ''}"></i>`).join('')}</div>`;
+  if (ob.step === 0) {
+    modal(dots + `<span class="kick">Welcome</span><h2>Build an FMS, step by step</h2><p class="sub">Signed in as <b>${esc(me ? me.email : '')}</b>. Draw each process as a flowchart where every box carries What, Who, How and When. Then the editor walks you through building it in the BCI FMS sheet, menu by menu.</p>
+      ${F('Your company or department', `<input id="oName" value="${esc(ob.name)}" placeholder="e.g. Acme Industries, Purchase">`)}
+      <div class="row2"><div>${F('Office opens', `<input type="time" id="oOpen" value="${ob.open}">`)}</div><div>${F('Office closes', `<input type="time" id="oClose" value="${ob.close}">`)}</div></div>
+      ${F('Working days', daysHtml(ob.days))}
+      <div class="mf"><span class="hint">You can change all of this later in Settings.</span><span class="sp"></span><button class="btn pri" id="oNext">Next</button></div>`, true);
+    bindDays(ob.days);
+    $('#oNext').onclick = () => { ob.name = $('#oName').value.trim(); ob.open = $('#oOpen').value || '10:00'; ob.close = $('#oClose').value || '18:00'; if (!ob.name) { $('#oName').focus(); $('#oName').style.borderColor = 'var(--bad)'; return; } ob.step = mcp ? 9 : 1; renderOb(); };
+    setTimeout(() => { const x = $('#oName'); if (x && !legacy.length) x.focus(); }, 60);
+  } else if (ob.step === 1) {
+    modal(dots + `<span class="kick">Your FMS tabs</span><h2>Which FMSes does this process need?</h2><p class="sub">Every process is different. Each tab is one FMS with its own entry form, like the tabs of a spreadsheet. Pick a starting set and rename, add or remove freely.</p>
+      <div class="chips" style="margin:14px 0 6px">${Object.entries(PRESETS).map(([k, p]) => `<button class="chip ${ob.preset === k ? 'on' : ''}" data-p="${k}">${p.label}</button>`).join('')}</div>
+      <div id="oTabs">${ob.tabs.map((t, i) => `<div class="frow"><span style="width:22px;color:var(--faint);font-weight:700;font-size:12px">${i + 1}</span><input data-ti="${i}" value="${esc(t)}" placeholder="FMS name"><button class="x" data-tx="${i}" title="Remove">&times;</button></div>`).join('')}</div>
+      <button class="btn sm" id="oAdd" style="margin-top:6px">+ Add a tab</button>
+      <p class="hint" style="margin-top:12px">Tip: split where the unique ID changes. An indent becomes a PO, a PO becomes a goods receipt: each is its own FMS, linked by the ID.</p>
+      <div class="mf"><button class="btn ghost" id="oBack">Back</button><span class="sp"></span><button class="btn pri" id="oNext">Next</button></div>`, true);
+    $$('[data-p]').forEach(b => b.onclick = () => { ob.preset = b.dataset.p; ob.tabs = PRESETS[ob.preset].tabs.slice(); renderOb(); });
+    $$('[data-ti]').forEach(x => x.oninput = () => { ob.tabs[+x.dataset.ti] = x.value; });
+    $$('[data-tx]').forEach(x => x.onclick = () => { ob.tabs.splice(+x.dataset.tx, 1); renderOb(); });
+    $('#oAdd').onclick = () => { ob.tabs.push(''); renderOb(); const l = $$('[data-ti]'); l[l.length - 1].focus(); };
+    $('#oBack').onclick = () => { ob.step = mcp ? 9 : 0; renderOb(); };
+    $('#oNext').onclick = () => { ob.tabs = ob.tabs.map(s => s.trim()).filter(Boolean); if (!ob.tabs.length) { toast('Add at least one FMS tab'); return; } ob.step = 2; renderOb(); };
+  } else {
+    modal(dots + `<span class="kick">How it works</span><h2>Three moves per FMS</h2>
+      <div class="how3"><div><em>1</em><b>Draw the flow</b><span>Add steps and Yes / No decisions. Fill What, Who, How and When on each box.</span></div><div><em>2</em><b>Link a sheet copy</b><span>The editor opens the BCI FMS template. Make a copy and paste its link back.</span></div><div><em>3</em><b>Follow the build guide</b><span>Exact BMP Formulas menu clicks and field values. The formulas stay untouched.</span></div></div>
+      <div class="box" style="display:flex;align-items:center;gap:12px"><div style="flex:1"><h4>Help mode</h4><span class="hint">Hover over anything to see what it does. Switch it off any time from the top bar.</span></div><button class="sw ${helpOn ? 'on' : ''}" id="oHelp"><i></i></button></div>
+      <div class="mf"><button class="btn ghost" id="oBack">Back</button><span class="sp"></span><button class="btn pri" id="oGo">Start building</button></div>`, true);
+    $('#oHelp').onclick = () => { helpOn = !helpOn; $('#oHelp').classList.toggle('on', helpOn); };
+    $('#oBack').onclick = () => { ob.step = 1; renderOb(); };
+    $('#oGo').onclick = finishOb;
+  }
+}
+function baseWs(name) { return { v: 2, name: name || 'My workspace', open: '10:00', close: '18:00', days: [1, 2, 3, 4, 5, 6], holidays: '', template: TEMPLATE, tabs: [], active: null, ts: Date.now() }; }
+function finishOb() {
+  ws = baseWs(ob.name); ws.open = ob.open; ws.close = ob.close; ws.days = ob.days; flows = {};
+  ob.tabs.forEach((nm, i) => { const id = uid('t'); ws.tabs.push({ id, name: nm, color: COLORS[i % COLORS.length], hidden: false, sheetUrl: '' }); flows[id] = newFlow(true); touch(id); });
+  delete $('#modal').dataset.lock; closeModal(); touch('ws'); setHelp(helpOn, true); show(ws.tabs[0].id);
+  toast('Workspace ready. Hover the Start box and click a blue arrow to add your first step.');
+}
+
+/* ============ export, import, send */
+async function saveFile(name, data, mime) {
+  try { const blob = data instanceof Blob ? data : new Blob([data], { type: mime }), u = URL.createObjectURL(blob), a = document.createElement('a'); a.href = u; a.download = name; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(u), 4000); return true; }
+  catch (e) { toast('Could not download the file'); return false; }
+}
+const fname = s => String(s).replace(/[^\w ]+/g, '').trim().replace(/\s+/g, '-') || 'fms';
+function svgString() {
+  const b = bbox(flow.nodes), pad = 40, x = b.x1 - pad, y = b.y1 - pad - 30, W = b.x2 - b.x1 + pad * 2, H = b.y2 - b.y1 + pad * 2 + 30;
+  const ge = gE.cloneNode(true), gn = gN.cloneNode(true);
+  ge.querySelectorAll('.hit').forEach(z => z.remove()); gn.querySelectorAll('.pad,.port,.qa,.ovf').forEach(z => z.remove());
+  ge.querySelectorAll('path.e').forEach(p => { p.setAttribute('stroke', '#5b6577'); p.setAttribute('stroke-width', '1.8'); p.setAttribute('marker-end', 'url(#arw)'); });
+  gn.querySelectorAll('.box').forEach(p => p.removeAttribute('filter'));
+  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="${x} ${y} ${W} ${H}" width="${Math.round(W)}" height="${Math.round(H)}" font-family='${FONT}'><defs><marker id="arw" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7.5" markerHeight="7.5" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#5b6577"/></marker></defs><rect x="${x}" y="${y}" width="${W}" height="${H}" fill="#ffffff"/><text x="${b.x1}" y="${b.y1 - 30}" font-size="18" font-weight="700" fill="#121a2b">${esc(tab().name)}</text>${ge.outerHTML}${gn.outerHTML}</svg>`;
+}
+async function exportPng() {
+  const s = svgString(), img = new Image(), url = URL.createObjectURL(new Blob([s], { type: 'image/svg+xml' }));
+  try {
+    await new Promise((r, j) => { img.onload = r; img.onerror = j; img.src = url; });
+    const sc = 2, c = document.createElement('canvas'); c.width = img.width * sc; c.height = img.height * sc;
+    const ctx = c.getContext('2d'); ctx.scale(sc, sc); ctx.drawImage(img, 0, 0);
+    const blob = await new Promise(r => c.toBlob(r, 'image/png'));
+    await saveFile(fname(tab().name) + '.png', blob, 'image/png');
+  } catch (e) { toast('Could not make the image'); } finally { URL.revokeObjectURL(url); }
+}
+function flowFile(ids) { return JSON.stringify({ app: 'fms-flow-editor', v: 2, workspace: ws.name, tabs: ids.map(id => ({ tab: { name: tab(id).name, color: tab(id).color }, flow: { nodes: flows[id].nodes, edges: flows[id].edges, form: flows[id].form } })) }, null, 1); }
+function wwhwTable() { const A = analyze(); return [['Code', 'What', 'Who', 'How', 'When', 'Outcome'].join('\t')].concat(A.order.filter(n => n.type !== 'end').map(n => [n.type === 'start' ? 'Entry' : n.code || '', n.what || '', n.who || '', n.how || '', n.type === 'start' ? 'Whenever needed' : whenText(n.when), n.type === 'dec' ? 'Yes / No' : n.type === 'start' ? 'Form' : 'Done'].map(v => String(v).replace(/\s+/g, ' ')).join('\t'))).join('\n'); }
+$('#bExport').onclick = ev => {
+  if (!flow) return; const r = ev.currentTarget.getBoundingClientRect(), t = tab();
+  const items = [['Download chart as image (PNG)', exportPng], ['Download chart as SVG', () => saveFile(fname(t.name) + '.svg', svgString(), 'image/svg+xml')], ['Copy What / Who / How / When table', () => copyText(wwhwTable(), 'Table copied. Paste it into a sheet or a doc.')], '-',
+    ['Save this flow as a file (to share)', () => saveFile(fname(t.name) + '.fms.json', flowFile([K]), 'application/json')], ['Save all tabs as one file', () => saveFile(fname(ws.name) + '.fms.json', flowFile(ws.tabs.map(x => x.id)), 'application/json')], ['Bring in a flow file', () => $('#fileIn').click()]];
+  menu(r.right - 290, r.bottom + 6, items);
+};
+$('#fileIn').onchange = async ev => {
+  const f = ev.target.files[0]; ev.target.value = ''; if (!f) return;
+  try {
+    const j = JSON.parse(await f.text()); const list = j.tabs || (j.flow ? [j] : null); if (!list || !list.length) throw new Error('no tabs');
+    let last = null;
+    list.forEach(x => { const id = uid('t'); ws.tabs.push({ id, name: (x.tab && x.tab.name) || f.name.replace(/\..*$/, ''), color: (x.tab && x.tab.color) || COLORS[ws.tabs.length % COLORS.length], hidden: false, sheetUrl: '' }); flows[id] = { nodes: x.flow.nodes || [], edges: x.flow.edges || [], form: x.flow.form || [{ label: 'Reference Number', type: 'Text' }], build: {}, ts: Date.now() }; flows[id].nodes.forEach(n => { if (!n.w) { [n.w, n.h] = DEF[n.type] || DEF.task; fitNode(n); } }); touch(id); last = id; });
+    touch('ws'); show(last); toast('Brought in ' + list.length + ' tab' + (list.length > 1 ? 's' : ''));
+  } catch (e) { toast('That file is not an FMS flow file'); }
+};
+/* ============ shortcuts card */
+$('#bKeys').onclick = () => modal(`<span class="kick">Quick guide</span><h2>Moves and shortcuts</h2>
+  <div class="row2" style="gap:24px;margin-top:10px;align-items:flex-start"><div class="hint" style="line-height:1.9">
+  <b style="color:var(--ink)">Mouse</b><br>Drag a box to move it<br>Drag a box corner to resize<br>Hover, click a blue arrow: next step<br>Drag a blue dot onto a box: connect<br>Drag empty space: select several<br>Double-click: edit text, or add a step<br>Right-click: more options<br>Scroll: pan. Ctrl + scroll: zoom</div>
+  <div class="hint" style="line-height:1.9"><b style="color:var(--ink)">Keys</b><br><kbd>Del</kbd> delete<br><kbd>Ctrl</kbd> <kbd>C</kbd> / <kbd>V</kbd> copy, paste<br><kbd>Ctrl</kbd> <kbd>D</kbd> duplicate<br><kbd>Ctrl</kbd> <kbd>Z</kbd> / <kbd>Y</kbd> undo, redo<br><kbd>Enter</kbd> edit the selected box<br>Arrow keys nudge, with <kbd>Shift</kbd> bigger<br><kbd>F</kbd> fit, <kbd>Space</kbd> + drag to pan</div></div>
+  <div class="mf"><span class="sp"></span><button class="btn pri" onclick="closeModal()">Got it</button></div>`);
+
+/* ============ toolbar */
+$('#bUndo').onclick = doUndo; $('#bRedo').onclick = doRedo;
+$('#bTidy').onclick = () => flow && tidy(); $('#bNum').onclick = () => flow && renumber();
+$('#bFitAll').onclick = () => { if (!flow) return; snap(); flow.nodes.forEach(n => { n.fit = true; fitNode(n); }); render(); touch(K); toast('Every box now fits its text'); };
+$('#bSnap').onclick = () => { snapOn = !snapOn; $('#bSnap').classList.toggle('on', snapOn); };
+$('#zIn').onclick = () => zoomAt(view.k * 1.2); $('#zOut').onclick = () => zoomAt(view.k / 1.2); $('#zFit').onclick = fit;
+
+/* ============ persistence: the signed-in person's own Google Drive, with this browser as a backup */
+let dirty = new Set(), saveT = null, saving = false, fails = 0, lsT = null;
+const lsKey = () => 'fmsws_' + (me ? me.email : 'anon');
+function setSave(t, busy) { $('#saveT').textContent = t; $('#save').classList.toggle('busy', !!busy); }
+function lsSave() { if (!ws || !me) return; lsSet(lsKey(), JSON.stringify({ ws, flows, ts: Date.now() })); }
+function lsSoon() { clearTimeout(lsT); lsT = setTimeout(lsSave, 250); }
+function touch(what) {
+  if (!ws) return;
+  if (what === 'ws') ws.ts = Date.now(); else if (flows[what]) flows[what].ts = Date.now();
+  dirty.add(what); clearTimeout(saveT); saveT = setTimeout(flush, 1200); lsSoon(); setSave('Saving', true);
+  if (drawerOn && what === K) { clearTimeout(touch.g); touch.g = setTimeout(renderGuide, 300); }
+}
+async function flush() {
+  if (saving) { clearTimeout(saveT); saveT = setTimeout(flush, 700); return; }
+  lsSave(); if (!ws || !me || !dirty.size) return;
+  saving = true; const was = [...dirty]; dirty.clear();
+  try { await driveSave({ app: 'fms-flow-editor', v: 2, ws, flows, ts: Date.now() }); fails = 0; setSave('Saved to your Google Drive'); }
+  catch (e) {
+    was.forEach(x => dirty.add(x));
+    if (e && e.code === 'auth') setSave('Sign in again to save', true);
+    else { fails++; setSave('Saved in this browser, retrying Drive', true); saveT = setTimeout(flush, Math.min(30000, 4000 * fails)); }
+  }
+  saving = false;
+}
+document.addEventListener('visibilitychange', () => { if (document.hidden && dirty.size) flush(); });
+window.addEventListener('beforeunload', () => lsSave());
+function sanitize() {
+  ws.tabs = (ws.tabs || []).filter(t => t && t.id);
+  ws.tabs.forEach((t, i) => { t.color = t.color || COLORS[i % COLORS.length]; t.name = t.name || 'FMS ' + (i + 1); });
+  ws.tabs.forEach(t => {
+    const f = flows[t.id] || (flows[t.id] = newFlow(true));
+    f.nodes = f.nodes || []; f.edges = f.edges || []; f.form = f.form && f.form.length ? f.form : [{ label: 'Reference Number', type: 'Text' }]; f.build = f.build || {};
+    f.nodes.forEach(n => { if (!DEF[n.type]) n.type = 'task'; if (!n.w || !n.h) { [n.w, n.h] = DEF[n.type]; fitNode(n); } });
+  });
+  if (!ws.tabs.some(t => !t.hidden) && ws.tabs.length) ws.tabs[0].hidden = false;
+  if (!ws.days) ws.days = [1, 2, 3, 4, 5, 6];
+}
+async function openWorkspace() {
+  let local = null; try { local = JSON.parse(lsGet(lsKey()) || 'null'); } catch (e) { }
+  let remote = null, remoteOk = true;
+  try { remote = await driveLoad(); } catch (e) { remoteOk = false; }
+  const ok = x => x && x.ws && x.ws.tabs && x.ws.tabs.length;
+  let pick = null;
+  if (ok(remote) && (!ok(local) || (remote.ts || 0) >= (local.ts || 0))) pick = remote;
+  else if (ok(local)) { pick = local; if (remoteOk) dirty.add('ws'); }
+  $('#loading').classList.add('off'); renderAcct();
+  setSave(remoteOk ? 'Saved to your Google Drive' : 'Saved in this browser', !remoteOk);
+  if (!remoteOk) toast('Could not reach your Google Drive just now. Changes are kept in this browser and saved to Drive when it is back.');
+  if (!pick) { ws = null; flows = {}; openOnboarding(); return; }
+  ws = pick.ws; flows = pick.flows || {}; sanitize();
+  const first = (ws.active && ws.tabs.some(t => t.id === ws.active && !t.hidden)) ? ws.active : ws.tabs.find(t => !t.hidden).id;
+  show(first);
+  if (dirty.size) flush();
+}
+async function boot() {
+  helpOn = lsGet('fms_help') !== '0'; setHelp(helpOn, true);
+  if (!configured()) { showSignin('setup'); return; }
+  try { await initAuth(); } catch (e) { showSignin('blocked'); return; }
+  showSignin();
+}
+applyView();
+(document.fonts && document.fonts.ready ? document.fonts.ready : Promise.resolve()).then(() => { for (const k in twc) delete twc[k]; if (flow) renderCanvas(); });
+boot();
+</script>
+</body>
+</html>
