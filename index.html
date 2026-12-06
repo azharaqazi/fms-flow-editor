@@ -80,6 +80,7 @@ svg#cv.panning{cursor:grab}
 .mini{position:absolute;left:14px;bottom:14px;z-index:5;width:190px;height:116px;background:rgba(255,255,255,.96);border:1px solid var(--line);border-radius:12px;box-shadow:var(--shadow);cursor:pointer;overflow:hidden}
 .mini svg{width:100%;height:100%;display:block}
 .banner{position:absolute;bottom:16px;left:50%;transform:translateX(-50%);z-index:4;display:flex;gap:12px;align-items:center;background:#fff;border:1px solid #fedf89;border-radius:12px;box-shadow:var(--shadow);padding:9px 10px 9px 14px;font-size:12.5px;max-width:calc(100% - 240px)}
+.banner[hidden]{display:none}
 .banner b{color:var(--warn)}
 .banner .x{border:0;background:none;cursor:pointer;color:var(--faint);font-size:16px;padding:0 4px}
 .hintcard{position:absolute;left:50%;top:64%;transform:translate(-50%,-50%);z-index:3;background:rgba(255,255,255,.92);border:1px dashed var(--line2);border-radius:14px;padding:16px 20px;color:var(--muted);font-size:13px;text-align:center;max-width:380px;pointer-events:none}
@@ -265,6 +266,16 @@ details.more[open] summary::before{content:'- '}
 .acct[hidden]{display:none}
 .reauth{position:fixed;top:66px;left:50%;transform:translateX(-50%);z-index:60;display:flex;gap:12px;align-items:center;background:#121a2b;color:#fff;padding:9px 10px 9px 16px;border-radius:12px;box-shadow:0 10px 30px rgba(0,0,0,.25);font-size:13px}
 .reauth[hidden]{display:none}
+.vid{position:fixed;inset:0;z-index:120;background:rgba(10,14,24,.82);backdrop-filter:blur(4px);display:none;align-items:center;justify-content:center;padding:24px}
+.vid.on{display:flex}
+.vid .vw{width:min(1100px,100%);background:#0b1020;border-radius:18px;overflow:hidden;box-shadow:0 30px 80px rgba(0,0,0,.5)}
+.vid video{display:block;width:100%;aspect-ratio:16/9;background:#000}
+.vid .vh{display:flex;align-items:center;gap:10px;padding:12px 16px;color:#e8ecf5;font-weight:600;font-size:14px}
+.vid .vh .x{margin-left:auto;border:0;background:rgba(255,255,255,.1);color:#fff;width:32px;height:32px;border-radius:9px;cursor:pointer;font-size:18px}
+.vid .vh .x:hover{background:rgba(255,255,255,.2)}
+.demobtn{display:inline-flex;align-items:center;justify-content:center;gap:9px;width:100%;height:42px;margin-top:10px;border-radius:11px;border:1px dashed #b9c8f5;background:#f5f8ff;color:#2D5BD7;font-weight:600;font-size:14px;cursor:pointer}
+.demobtn:hover{background:#eaf0ff}
+.play{width:22px;height:22px;border-radius:50%;background:#2D5BD7;display:grid;place-items:center}
 /* help */
 .help{position:fixed;z-index:90;max-width:290px;background:#121a2b;color:#e8ecf5;border-radius:12px;padding:11px 14px 12px;font-size:12.5px;line-height:1.5;box-shadow:0 14px 36px rgba(0,0,0,.28);pointer-events:none;opacity:0;transform:translateY(4px);transition:opacity .14s,transform .14s}
 .help.on{opacity:1;transform:none}
@@ -290,6 +301,7 @@ body.helpon .qmark{background:var(--accs);color:var(--acc)}
   <p class="sub">Draw your process as a flowchart with What, Who, How and When on every box, then build it in the BCI FMS sheet, menu by menu.</p>
   <p class="hint" style="margin:14px 0 18px">Sign in with the Google account where your FMS sheets should live, usually your work account.</p>
   <div id="siBody"></div>
+  <button class="demobtn" onclick="openDemo()"><span class="play"><svg width="10" height="10" viewBox="0 0 10 10"><path d="M2 1l7 4-7 4z" fill="#fff"/></svg></span>Watch the 3 minute demo</button>
   <p class="hint small">The editor only sees the sheets you pick and its own private folder in your Drive. Nothing is shared with anyone else.</p>
 </div></div>
 <div class="reauth" id="reauth" hidden><span>Your Google session timed out. Your changes are safe in this browser.</span><button class="btn sm pri">Continue</button></div>
@@ -306,6 +318,7 @@ body.helpon .qmark{background:var(--accs);color:var(--acc)}
   </div>
   <div class="sp"></div>
   <span class="save" id="save"><span class="d"></span><span id="saveT">Saved</span></span>
+  <button class="btn ghost" id="bDemo" onclick="openDemo()" data-help="Demo video|A 3 minute Hinglish walkthrough of everything the editor can do."><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M10 8.5v7l6-3.5z" fill="currentColor"/></svg>Demo</button>
   <button class="sw" id="helpSw" data-help="Help mode|While this is on, hover over any button, box or arrow to see what it does and what to do next. Switch it off once you know your way around."><i></i>Help</button>
   <button class="btn" id="bExport" data-help="Export and share|Download the chart as an image, save the flow as a file to send to a BCI colleague, bring in a flow file, or copy the What / Who / How / When table."><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12M7 10l5 5 5-5M4 19h16"/></svg>Export</button>
   <button class="btn pri" id="bGuide" data-help="Build guide|Turns this flowchart into exact BMP Formulas menu clicks for your Google Sheet: Setup, Add First Step, then one Add Step per box, in the right order."><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5h16M4 12h10M4 19h7"/><path d="m15 17 2 2 4-4"/></svg>Build in Sheet</button>
@@ -366,6 +379,7 @@ body.helpon .qmark{background:var(--accs);color:var(--acc)}
 <div class="ctx" id="ctx"></div>
 <div class="modal" id="modal"><div class="card" id="mcard"></div></div>
 <div class="help" id="help"></div>
+<div class="vid" id="vid"><div class="vw"><div class="vh"><span class="play"><svg width="10" height="10" viewBox="0 0 10 10"><path d="M2 1l7 4-7 4z" fill="#fff"/></svg></span>FMS Flow Editor: how it works (Hinglish, 3 min)<button class="x" onclick="closeDemo()" title="Close">&times;</button></div><video id="vidEl" controls playsinline preload="none" poster="demo-poster.jpg"></video></div></div>
 <div class="toast" id="toast"></div>
 <input type="file" id="fileIn" accept=".json,application/json" hidden>
 
@@ -1713,7 +1727,13 @@ $('#bKeys').onclick = () => modal(`<span class="kick">Quick guide</span><h2>Move
   <div class="row2" style="gap:24px;margin-top:10px;align-items:flex-start"><div class="hint" style="line-height:1.9">
   <b style="color:var(--ink)">Mouse</b><br>Drag a box to move it<br>Drag a box corner to resize<br>Hover, click a blue arrow: next step<br>Drag a blue dot onto a box: connect<br>Drag empty space: select several<br>Double-click: edit text, or add a step<br>Right-click: more options<br>Scroll: pan. Ctrl + scroll: zoom</div>
   <div class="hint" style="line-height:1.9"><b style="color:var(--ink)">Keys</b><br><kbd>Del</kbd> delete<br><kbd>Ctrl</kbd> <kbd>C</kbd> / <kbd>V</kbd> copy, paste<br><kbd>Ctrl</kbd> <kbd>D</kbd> duplicate<br><kbd>Ctrl</kbd> <kbd>Z</kbd> / <kbd>Y</kbd> undo, redo<br><kbd>Enter</kbd> edit the selected box<br>Arrow keys nudge, with <kbd>Shift</kbd> bigger<br><kbd>F</kbd> fit, <kbd>Space</kbd> + drag to pan</div></div>
-  <div class="mf"><span class="sp"></span><button class="btn pri" onclick="closeModal()">Got it</button></div>`);
+  <div class="mf"><button class="btn" onclick="closeModal();openDemo()">Watch the demo video</button><span class="sp"></span><button class="btn pri" onclick="closeModal()">Got it</button></div>`);
+
+/* ============ demo video */
+function openDemo() { const v = $('#vidEl'); if (!v.getAttribute('src')) v.src = 'demo.mp4'; $('#vid').classList.add('on'); hideHelp(); try { v.currentTime = 0; const p = v.play(); if (p && p.catch) p.catch(() => { }); } catch (e) { } }
+function closeDemo() { const v = $('#vidEl'); try { v.pause(); } catch (e) { } $('#vid').classList.remove('on'); }
+$('#vid').addEventListener('pointerdown', ev => { if (ev.target.id === 'vid') closeDemo(); });
+document.addEventListener('keydown', ev => { if (ev.key === 'Escape' && $('#vid').classList.contains('on')) { ev.stopPropagation(); closeDemo(); } }, true);
 
 /* ============ toolbar */
 $('#bUndo').onclick = doUndo; $('#bRedo').onclick = doRedo;
