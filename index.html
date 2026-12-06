@@ -1730,7 +1730,7 @@ $('#bKeys').onclick = () => modal(`<span class="kick">Quick guide</span><h2>Move
   <div class="mf"><button class="btn" onclick="closeModal();openDemo()">Watch the demo video</button><span class="sp"></span><button class="btn pri" onclick="closeModal()">Got it</button></div>`);
 
 /* ============ demo video */
-function openDemo() { const v = $('#vidEl'); if (!v.getAttribute('src')) v.src = 'demo.mp4'; $('#vid').classList.add('on'); hideHelp(); try { v.currentTime = 0; const p = v.play(); if (p && p.catch) p.catch(() => { }); } catch (e) { } }
+function openDemo() { const v = $('#vidEl'); if (!v.getAttribute('src')) v.src = 'FMS_Flow_Editor_Demo_Hinglish.mp4'; $('#vid').classList.add('on'); hideHelp(); try { v.currentTime = 0; const p = v.play(); if (p && p.catch) p.catch(() => { }); } catch (e) { } }
 function closeDemo() { const v = $('#vidEl'); try { v.pause(); } catch (e) { } $('#vid').classList.remove('on'); }
 $('#vid').addEventListener('pointerdown', ev => { if (ev.target.id === 'vid') closeDemo(); });
 document.addEventListener('keydown', ev => { if (ev.key === 'Escape' && $('#vid').classList.contains('on')) { ev.stopPropagation(); closeDemo(); } }, true);
